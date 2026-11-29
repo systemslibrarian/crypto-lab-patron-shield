@@ -22,7 +22,7 @@ In the demo, you can choose a catalog title, run a private query, and watch each
 - **Server collusion breaks everything:** if the two servers share their query masks, XORing them (`S ⊕ S′ = {i}`) reveals the requested index — exactly the attack the demo lets you trigger.
 - **Metadata is not protected:** two-server IT-PIR hides the index, not the query timing, frequency, size, IP address, or the fact that a query happened at all.
 - **O(n) communication:** each query touches the entire database, so naive IT-PIR does not scale to large catalogs without further engineering (e.g. RAID-PIR-style optimizations).
-- **PRNG quality matters:** the privacy proof depends on a uniformly random mask; a biased or predictable PRNG for subset selection weakens or destroys the guarantee.
+- **Sampler quality matters:** the privacy proof assumes a fresh, uniformly random mask. The browser uses Web Crypto's cryptographically strong generator, but that API does not prove a physical information-theoretic entropy lower bound for a particular device. A biased, predictable, or compromised sampler weakens or destroys the guarantee.
 - **Scope is the lookup only:** it protects the catalog query, not any downstream borrowing transaction or logs the surrounding application keeps outside the protocol.
 
 ## Real-World Usage

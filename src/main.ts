@@ -481,7 +481,15 @@ function initEventListeners(): void {
   el('new-book-btn').addEventListener('click', () => {
     resetAllPhases();
     currentPhase = 'idle';
+    selectedBook = null;
+    document.querySelectorAll('.book-card').forEach(card => card.classList.remove('selected'));
+    el('selected-title-text').textContent = 'No book selected. Click a card to begin.';
+    el('naive-query-text').textContent = '[select a book above]';
+    const queryBtn = el<HTMLButtonElement>('query-btn');
+    queryBtn.disabled = true;
+    queryBtn.setAttribute('aria-disabled', 'true');
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+    document.querySelector<HTMLElement>('#catalog-grid .book-card')?.focus({ preventScroll: true });
   });
 
   // Naive / PIR toggle

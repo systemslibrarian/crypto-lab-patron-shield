@@ -548,6 +548,29 @@ test('choosing a different book clears the finished run', async ({ page }) => {
   await expect(page.locator('#correctness-badge')).toBeVisible();
 });
 
+test('Query a different book clears the selection and returns keyboard focus to the catalog', async ({ page }) => {
+  await page.goto('.');
+  await catalogTitles(page);
+  await selectBook(page, 3);
+  await runProtocol(page);
+
+  await page.locator('#new-book-btn').click();
+
+  await expect(page.locator('#phase-idle')).toHaveClass(/phase-visible/);
+  await expect(page.locator('#catalog-grid .book-card.selected')).toHaveCount(0);
+  await expect(page.locator('#selected-title-text')).toHaveText(
+    'No book selected. Click a card to begin.',
+  );
+  await expect(page.locator('#naive-query-text')).toHaveText('[select a book above]');
+  await expect(page.locator('#query-btn')).toBeDisabled();
+  await expect(page.locator('#query-btn')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#catalog-grid .book-card').first()).toBeFocused();
+
+  // Forcing the now-disabled action cannot silently reuse the old selection.
+  await page.locator('#query-btn').click({ force: true });
+  await expect(page.locator('#phase-done')).toHaveClass(/phase-hidden/);
+});
+
 // ---------------------------------------------------------------- other panels
 
 test('the √N column mask can address every record, at every slider position', async ({ page }) => {
@@ -752,11 +775,14 @@ test('privacy is scoped to the index, and correctness is not claimed from it', a
   const whole = await page.locator('#phase-done').innerText();
   expect(whole).not.toContain('the assumption that at least one server is honest');
 
-  // The uniformity claim, not a "random-looking" one: the page teaches an
-  // information-theoretic guarantee three panels up, and "random-looking" is a
-  // computational-indistinguishability phrase that contradicts it.
+  // The proof's uniformity claim must be explicit and conditional: Web Crypto
+  // is a cryptographically strong implementation sampler, not evidence of a
+  // physical information-theoretic entropy lower bound on this device.
   const conclusion = await text(page.locator('.privacy-conclusion'));
-  expect(conclusion.toLowerCase()).toContain('uniformly random');
+  expect(conclusion.toLowerCase()).toContain('uniformly at random');
+  expect(conclusion.toLowerCase()).toContain("protocol's proof assumes");
+  expect(conclusion.toLowerCase()).toContain('web crypto');
+  expect(conclusion.toLowerCase()).toContain('does not establish');
   const body = await page.locator('main').innerText();
   expect(body, 'no panel may describe the masks as merely random-looking').not.toMatch(
     /cryptographically random-looking|indistinguishable from random noise/,

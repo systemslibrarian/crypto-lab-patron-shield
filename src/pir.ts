@@ -6,7 +6,7 @@
  * -----------------------------------------------------------------------
  * CORRECTNESS PROOF
  * -----------------------------------------------------------------------
- * Let S be a uniform random N-bit mask (N = DB_SIZE). Define S' = S XOR (1 << i),
+ * Let S be an ideally uniform random N-bit mask (N = DB_SIZE). Define S' = S XOR (1 << i),
  * flipping exactly bit i. The client sends S to Server 1 and S' to Server 2.
  *
  * Case A — bit i is SET in S:  S' = S \ {i}  (S' has bit i cleared)
@@ -72,7 +72,10 @@ export function xorBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
 
 /**
  * Generate a PIR query pair for the given target index (0 to dbSize-1).
- * Uses crypto.getRandomValues for a uniformly random S.
+ * Uses crypto.getRandomValues, which supplies cryptographically strong random
+ * values. The information-theoretic proof above is conditional on an ideally
+ * uniform, independent S; this implementation cannot prove a physical entropy
+ * lower bound for the browser or device that supplies those values.
  *
  * `targetIndex` must be an INTEGER. A comparison-only range check is not enough:
  * `NaN < 0` and `NaN >= dbSize` are both false, so NaN used to pass the guard and
@@ -82,7 +85,7 @@ export function xorBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
  * documented invariant `differingBit === targetIndex` silently.
  *
  * Returns:
- *   maskS      — Server 1's query: a uniform random N-bit integer (N = dbSize)
+ *   maskS      — Server 1's query: a Web Crypto-sampled N-bit integer (N = dbSize)
  *   maskSPrime — Server 2's query: maskS with bit targetIndex flipped
  *   differingBit — always equals targetIndex
  */

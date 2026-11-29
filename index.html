@@ -341,7 +341,7 @@
             </div>
             <div class="differing-bit-note">
               Bit <span class="teal" id="differing-bit-num"></span> is the only differing bit (highlighted with ring).
-              <br/>Each mask on its own is uniformly random over all <span class="mono" id="mask-space-size"></span> values of a <span class="mono" id="mask-width">8</span>-bit query, so neither server can determine which bit differs — or which book you want. Only a party holding <em>both</em> can see it.
+              <br/>In the ideal protocol, each mask on its own is uniformly random over all <span class="mono" id="mask-space-size"></span> values of a <span class="mono" id="mask-width">8</span>-bit query, so neither server can determine which bit differs — or which book you want. This browser samples with Web Crypto's cryptographically strong generator; that is an implementation assumption, not a proof that the device supplied perfect uniform entropy. Only a party holding <em>both</em> masks can see the differing bit.
             </div>
           </div>
 
@@ -404,7 +404,7 @@
               <!-- Why the XOR works: shared terms cancel, only db[i] survives -->
               <div class="cancellation-explainer">
                 <div class="cancellation-caption">
-                  Why it works: every record sits in <em>both</em> sums except yours.
+                  Why it works: every non-target record is in <em>both</em> sums or in neither; yours is in exactly one.
                 </div>
                 <!-- A labelled, focusable region rather than aria-hidden: the
                      column run is width:max-content and genuinely scrolls at
@@ -414,7 +414,7 @@
                      invisible tab stop. Exposing it also puts its ✓/✕ text
                      under the contrast oracle instead of in a blind spot. -->
                 <div id="cancellation-grid" class="cancellation-grid mono" role="region" tabindex="0"
-                     aria-label="Cancellation table: one column per record in either sum; records in both sums cancel, the single survivor is the requested book"></div>
+                     aria-label="Cancellation table: one column per record included in either sum; non-target records included in both sums cancel, records included in neither do not appear, and the requested book is the single survivor"></div>
                 <div class="cancellation-note">
                   Identical terms cancel — <span class="mono">a ⊕ a = 0</span> — so the whole shared
                   part vanishes. Only <span class="teal mono">db[<span id="cancel-target-idx"></span>]</span>,
@@ -451,10 +451,12 @@
               </div>
             </div>
             <p class="privacy-conclusion">
-              Neither server <em>alone</em> saw your query. Each mask is <strong>uniformly random</strong>
-              from the server that received it — not merely random-<em>looking</em>. That is the difference
-              between this guarantee and a computational one: there is no distribution to distinguish and
-              no work an unbounded server could do to narrow the index down.
+              Neither server <em>alone</em> saw your query. The protocol's proof assumes each fresh base mask
+              is sampled <strong>uniformly at random</strong>; under that assumption, either server's mask has
+              exactly the same distribution for every requested index, so even an unbounded server cannot
+              narrow the index down. This browser obtains its sample from Web Crypto, a cryptographically
+              strong generator. That supports a practical demonstration, but it does not establish a
+              physical information-theoretic entropy guarantee for this device.
               The book you retrieved — <strong id="final-book-title" class="teal"></strong> — stays private
               <strong>as long as the two servers don't pool what they received</strong>.
             </p>
@@ -554,7 +556,7 @@
                 <span aria-hidden="true">✓</span> PIR query
               </div>
               <code id="pir-display" class="cmp-code mono" role="region" tabindex="0" aria-label="PIR request line">Server 1 receives: mask = 0x<span id="pir-mask-display">??</span></code>
-              <p class="cmp-note">The server receives only a bitmask drawn uniformly at random — its distribution is identical no matter which book you picked. Which record you requested is provably hidden from this server; the fact that you queried at all is not.</p>
+              <p class="cmp-note">In the ideal protocol, the server receives only a uniformly sampled bitmask whose distribution is identical no matter which book you picked. This browser uses Web Crypto as its sampler, so the mathematical privacy claim is conditional on that sample behaving as the proof requires. The fact that you queried at all is not hidden.</p>
             </div>
           </div>
           <p class="comparison-footer-note">
