@@ -33,6 +33,10 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - name: Reviewed shared runner pin policy
+        run: |
+          node --test tests/runner-pin.node.mjs
+          node scripts/check-runner-pin.mjs
       - run: npm audit --omit=dev --audit-level=high
       # Dev advisories stay VISIBLE but never block: GHSA-fc5q-39xc-vjpf
       # (picomatch <=4.0.7, high) has no fixed release at all -- 4.0.7 IS the
@@ -45,4 +49,13 @@ jobs:
         run: npm audit
       - run: npm run test:workflow
       - run: npm test
+      - name: Student challenge scorer and game mutations
+        run: npm run test:student-mutations
+      - name: Upload student challenge mutation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: student-challenge-mutations-node-${{ matrix.node }}
+          path: test-results/student-challenge-mutations.json
+          if-no-files-found: ignore
       - run: npm run build

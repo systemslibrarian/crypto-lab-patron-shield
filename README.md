@@ -121,3 +121,18 @@ production build would use a bit-vector or the √N matrix layout.
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Attack Challenge
+
+Students write their own attack on query privacy in JavaScript, in the shared
+Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed
+commit). The program names two books; the patron fetches one with two-server
+PIR, and the program sees what its server or servers received.
+
+- **One server:** every program scores exactly 1/2.
+- **One server, biased mask (bits set with probability 1/4):** the bit test
+  scores 3/4.
+- **Both servers colluding:** XORing the masks names the book in every game.
+
+The game, the predictions and the checker's 10 tested mutations are in
+[docs/attack-challenge.md](docs/attack-challenge.md).

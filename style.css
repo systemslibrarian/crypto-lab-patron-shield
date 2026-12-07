@@ -1724,3 +1724,37 @@ strong { font-weight: 700; }
   padding-top: 12px;
   font-size: 0.88rem;
 }
+
+/* Student Attack Challenge: the runner reads --student-* tokens; map them onto this lab's palette. */
+#attack-challenge.student-workspace {
+  --student-bg: var(--color-bg);
+  --student-bg-raised: var(--color-bg-card);
+  --student-surface: var(--color-bg-card);
+  --student-surface-2: var(--color-bg-surface);
+  --student-surface-3: var(--color-bg-panel);
+  --student-border: var(--color-muted);
+  --student-border-strong: var(--color-muted);
+  --student-text: var(--color-text);
+  --student-text-dim: var(--color-muted);
+  --student-text-muted: var(--color-muted);
+  --student-accent: var(--color-teal);
+  --student-accent-hover: var(--color-teal);
+  --student-accent-ink: var(--color-bg);
+  --student-neutral: var(--color-muted);
+  --student-neutral-bg: var(--color-bg-panel);
+  --student-warning: var(--color-s1);
+  --student-warning-bg: var(--color-bg);
+  --student-alarm: var(--color-s2);
+  --student-alarm-bg: var(--color-bg);
+  --student-alarm-ink: var(--color-s2);
+  --student-ok: var(--color-teal);
+  --student-ok-bg: var(--color-bg);
+  --student-ok-ink: var(--color-teal);
+  --student-mono: var(--font-mono);
+  --student-display: var(--font-body);
+  margin-top: 2rem;
+  min-width: 0;
+}
+:where(#attack-challenge.student-workspace) button { width: auto; margin-top: 0; }
+#attack-challenge.student-workspace button { background-image: none; }
+#attack-challenge.student-workspace select { appearance: auto; background-image: none; }

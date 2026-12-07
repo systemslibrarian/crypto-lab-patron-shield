@@ -32,8 +32,23 @@ jobs:
       pull-requests: write
       actions: write
     steps:
+      # Execute the runner-pin policy from the trusted base, never the proposed PR tree.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3
+      - name: Keep the shared classroom runner on its reviewed pin
+        id: runner_pin
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$HEAD_SHA"
+          node scripts/check-runner-pin.mjs --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       - name: Leave major updates for human review
         if: steps.meta.outputs.update-type == 'version-update:semver-major'
         run: echo 'Major update left open for human review.'
@@ -45,12 +60,13 @@ jobs:
         run: exit 1
       - name: Merge a gated patch or minor update
         if: >-
-          steps.meta.outputs.update-type == 'version-update:semver-minor' ||
-          steps.meta.outputs.update-type == 'version-update:semver-patch'
+          (steps.meta.outputs.update-type == 'version-update:semver-minor' ||
+          steps.meta.outputs.update-type == 'version-update:semver-patch') &&
+          steps.runner_pin.outputs.unchanged == 'true'
         run: |
           merged=false
           for attempt in 1 2 3; do
-            if gh pr merge --squash --delete-branch "$PR_URL"; then
+            if gh pr merge --squash --delete-branch --match-head-commit "$HEAD_SHA" "$PR_URL"; then
               merged=true
               break
             fi
@@ -70,4 +86,5 @@ jobs:
             || { echo "::error::merge landed, but the required deploy workflow did not dispatch"; exit 1; }
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

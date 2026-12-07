@@ -15,6 +15,7 @@ import {
   animateReveal,
   delay,
 } from './visualizer.ts';
+import { mountPirChallenge } from './student-challenge';
 
 // ============================================================
 // State
@@ -581,6 +582,7 @@ renderCatalog();
 initThemeToggle();
 initScalingSlider();
 initEventListeners();
+mountPirChallenge(document.getElementById('main-content')!);
 
 // Development self-audit
 try {

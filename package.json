@@ -14,7 +14,8 @@
     "test:workflow": "node --test tests/workflow-controls.node.mjs",
     "test:mutations": "node scripts/claim-mutations.mjs",
     "deploy": "gh workflow run deploy.yml --repo systemslibrarian/crypto-lab-patron-shield --ref main",
-    "test:publish-request": "node --test tests/publish-request.node.mjs"
+    "test:publish-request": "node --test tests/publish-request.node.mjs",
+    "test:student-mutations": "node mutations/check-student-challenge.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -22,5 +23,8 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6"
   }
 }

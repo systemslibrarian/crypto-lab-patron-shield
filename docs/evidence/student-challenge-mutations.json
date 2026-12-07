@@ -1,0 +1,177 @@
+{
+  "recordedAt": "2026-12-07T23:28:07.811Z",
+  "baselinePassed": 8,
+  "baselineBuildPassed": true,
+  "validationCommand": "npm run build",
+  "sources": {
+    "src/pir-challenge.ts": "c9a95286bc71c81e6c0ccffa93d45a02b57437f24fdf91e051478a73a02214d8"
+  },
+  "testsSha256": {
+    "src/pir-challenge.test.ts": "bd34f9a2abb21966778db6bef89c22dc7b65886ed8fa69435cb12b5d666f9c02"
+  },
+  "runnerSha256": "c1486d6e962809edd6d412038bac0fd44ff01e5b084e4a3f3aae33c4fed5e014",
+  "sharedRunner": {
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6",
+    "integrity": "sha512-w1iHeoynHD4Bjuyv01Vcgbtt3vgHykq8zE3jpe9Nfpyo1TNEHzctvEN3wl8muwrKHmoIIAz7GwNfJJpsvMW9gA=="
+  },
+  "mutations": [
+    {
+      "name": "inverted scorer",
+      "owner": "PIR challenger forms S' = S XOR e_i for the coin's book, which the lab's collusion recovery names",
+      "failureMessages": [
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:38:45\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "worked program names the book in every game when the servers collude",
+        "worked program scores exactly 3/4 against the biased mask, summed over every bias pattern of the two bits"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "bcd4b7478a87c86bdb11f714ca3f1d218e13c2c4520636c26dba102c4986a462"
+      },
+      "killed": true
+    },
+    {
+      "name": "reversed worlds",
+      "owner": "PIR challenger forms S' = S XOR e_i for the coin's book, which the lab's collusion recovery names",
+      "failureMessages": [
+        "AssertionError: expected 64 to be 4 // Object.is equality\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:36:39\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "worked program names the book in every game when the servers collude",
+        "worked program scores exactly 3/4 against the biased mask, summed over every bias pattern of the two bits"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "9149b19ad636544876598c8712e0d39b5a56969912810440a8bf2dfa885b8a11"
+      },
+      "killed": true
+    },
+    {
+      "name": "fixed coin",
+      "owner": "PIR challenger forms S' = S XOR e_i for the coin's book, which the lab's collusion recovery names",
+      "failureMessages": [
+        "AssertionError: expected 64 to be 4 // Object.is equality\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:36:39\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "worked program is right exactly when the patron fetched i0, over every uniform mask",
+        "worked program scores exactly 3/4 against the biased mask, summed over every bias pattern of the two bits"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "22d09df4b9f5bcc25430ec6c77be1073dc72deccfaab9c92a10ec709d58bf75f"
+      },
+      "killed": true
+    },
+    {
+      "name": "single server sees S too",
+      "owner": "PIR challenger shows server 2 only S' unless the servers collude",
+      "failureMessages": [
+        "AssertionError: expected [ 'dbSize', 'maskS', 'maskSPrime' ] to deeply equal [ 'dbSize', 'maskSPrime' ]\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:45:37\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "worked program is right exactly when the patron fetched i0, over every uniform mask",
+        "worked program scores exactly 3/4 against the biased mask, summed over every bias pattern of the two bits"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "4b29815c56ec664112b60e3deee76bca289769084859b1301fe9261439d381e6"
+      },
+      "killed": true
+    },
+    {
+      "name": "uniform mask biased",
+      "owner": "PIR challenger gives identical views in both worlds when S is uniform",
+      "failureMessages": [
+        "AssertionError: expected 128 to be 256 // Object.is equality\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:64:29\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "PIR challenger forms S' = S XOR e_i for the coin's book, which the lab's collusion recovery names",
+        "PIR challenger draws a uniform 8-bit mask, or sets each bit with probability exactly 1/4"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "a84729a2f946389245a58c17f2f9240395310da80f1431622b383307b42723b8"
+      },
+      "killed": true
+    },
+    {
+      "name": "biased mask at 1/2",
+      "owner": "PIR challenger draws a uniform 8-bit mask, or sets each bit with probability exactly 1/4",
+      "failureMessages": [
+        "AssertionError: expected 213 to be 209 // Object.is equality\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:51:77\n    at file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/src/crypto-lab-patron-shield/node_modules/v"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "4d75be833918b16710c42aa7be90cde5db6b454736a7df8ea634713e76db2b26"
+      },
+      "killed": true
+    },
+    {
+      "name": "second query permitted",
+      "owner": "PIR challenger refuses malformed queries with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"{ dbSize: 8, maskSPrime: 106 }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-patron-shield/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-patron-shield/node_modules/chai/index.js:1696:22)\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:81:52\n    at process.pro"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "bf2d236c08771068b9d2398e63202f41a99742894a02762e42d8127c47cf086f"
+      },
+      "killed": true
+    },
+    {
+      "name": "equal books accepted",
+      "owner": "PIR challenger refuses malformed queries with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"{ dbSize: 8, maskSPrime: 228 }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-patron-shield/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-patron-shield/node_modules/chai/index.js:1696:22)\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:76:41\n    at process.pro"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "3012f166c91ff43eb6ec153a3b4abad6967174ba4cbc615d5ca965838ae2c457"
+      },
+      "killed": true
+    },
+    {
+      "name": "forgotten sticky failure",
+      "owner": "PIR challenger refuses malformed queries with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"{ dbSize: 8, maskSPrime: 228 }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-patron-shield/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-patron-shield/node_modules/chai/index.js:1696:22)\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:77:54\n    at process.pro"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "98af1de2497a3dc2fe1ba42c80cdd9785dad7e27e02298861dc95bbf46b36ea8"
+      },
+      "killed": true
+    },
+    {
+      "name": "game stays open after finish",
+      "owner": "PIR challenger refuses malformed queries with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"{ dbSize: 8, maskSPrime: 206 }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-patron-shield/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-patron-shield/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-patron-shield/node_modules/chai/index.js:1696:22)\n    at /tmp/patron-shield-challenge-mutations-u0RpXH/src/pir-challenge.test.ts:88:53\n    at process.pro"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/pir-challenge.ts": "0163d7e09a11d35160951211df4d16c7c0d107bde436919f5f4411f170a2eb36"
+      },
+      "killed": true
+    }
+  ],
+  "restoredPassed": 8,
+  "restored": true,
+  "allKilled": true
+}
