@@ -36,6 +36,7 @@ const owners = {
   "game stays open after finish": "refuses malformed queries with exact messages, once only, and failures are fatal",
   "malformed object accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
   "out-of-range index accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
+  "negative index accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
   "invalid answer accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
 };
 
@@ -52,8 +53,12 @@ const mutations = [
   ["forgotten sticky failure", [[C, "if (failure) throw failure;", "if (false) throw failure;"]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error(\"This game is already closed.\");", "if (closed && failure) throw new Error(\"This game is already closed.\");"]]],
   ["malformed object accepted", [[C, "if (typeof raw !== \"object\" || raw === null || Array.isArray(raw)) throw", "if (false && (typeof raw !== \"object\" || raw === null || Array.isArray(raw))) throw"]]],
-  ["out-of-range index accepted", [[C, "if (typeof i !== \"number\" || !Number.isInteger(i) || i < 0 || i >= DB_SIZE) {", "if (false && (typeof i !== \"number\" || !Number.isInteger(i) || i < 0 || i >= DB_SIZE)) {"]]],
-  ["invalid answer accepted", [[C, "if (raw !== 0 && raw !== 1) return fail", "if (false && raw !== 0 && raw !== 1) return fail"]]],
+  ["out-of-range index accepted", [[C, "i >= DB_SIZE", "i > DB_SIZE"]]],
+  ["negative index accepted", [[C, "i < 0", "i < -1"]]],
+  ["invalid answer accepted", [
+    [C, "if (raw !== 0 && raw !== 1) return fail", "if (raw !== 0 && raw !== 1 && raw !== 2) return fail"],
+    [C, "    return raw;", "    return raw as 0 | 1;"],
+  ]],
 ];
 
 const evidence = {
