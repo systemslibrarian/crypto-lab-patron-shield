@@ -1,0 +1,23 @@
+[
+  {
+    "mode": "server",
+    "bit": 0,
+    "maskS": 177,
+    "pair": { "i0": 2, "i1": 6 },
+    "view": { "dbSize": 8, "maskSPrime": 181 }
+  },
+  {
+    "mode": "colluding",
+    "bit": 1,
+    "maskS": 177,
+    "pair": { "i0": 2, "i1": 6 },
+    "view": { "dbSize": 8, "maskS": 177, "maskSPrime": 241 }
+  },
+  {
+    "mode": "biased",
+    "bit": 1,
+    "maskS": 209,
+    "pair": { "i0": 2, "i1": 6 },
+    "view": { "dbSize": 8, "maskSPrime": 145 }
+  }
+]

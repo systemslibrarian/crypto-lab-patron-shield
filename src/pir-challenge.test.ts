@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
+import fixtures from "../python/fixtures/vectors.json";
 import { collusionIndex, createPirChallenge, drawMask, type PirPlatform, type ViewMode } from "./pir-challenge";
-import { MASK_ATTACK } from "./student-challenge";
+
+const TEST_MASK_ATTACK = `async function attack(oracle) {
+  const i0 = 2, i1 = 6;
+  const v = await oracle.query({ i0, i1 });
+  if ('maskS' in v) return (v.maskS ^ v.maskSPrime) === (1 << i0) ? 0 : 1;
+  const a = (v.maskSPrime >> i0) & 1, b = (v.maskSPrime >> i1) & 1;
+  return a >= b ? 0 : 1;
+}`;
 
 function seeded(seed: number): PirPlatform {
   let a = seed >>> 0;
@@ -22,12 +30,24 @@ async function wins(mode: ViewMode, games: number, seed0: number): Promise<numbe
   let w = 0;
   for (let i = 0; i < games; i++) {
     const game = await createPirChallenge(mode, seeded(seed0 + i));
-    if ((await game.finish(game.parseResult(await compile(MASK_ATTACK)(game.oracles)))).won) w++;
+    if ((await game.finish(game.parseResult(await compile(TEST_MASK_ATTACK)(game.oracles)))).won) w++;
   }
   return w;
 }
 
 describe("PIR challenger", () => {
+  it("reproduces the shared browser and Python fixtures", async () => {
+    for (const fixture of fixtures) {
+      const game = await createPirChallenge(
+        fixture.mode as ViewMode,
+        scripted([fixture.bit], fixture.mode === "biased"
+          ? [3, 2, 1, 0, 7, 0xfc, 0xff, 0x13]
+          : [fixture.maskS]),
+      );
+      expect(await game.oracles.query(fixture.pair)).toEqual(fixture.view);
+    }
+  });
+
   it("forms S' = S XOR e_i for the coin's book, which the lab's collusion recovery names", async () => {
     for (const coin of [0, 1] as const) {
       const game = await createPirChallenge("colluding", scripted([coin], [0b10110001]));
@@ -99,7 +119,7 @@ describe("worked program", () => {
     for (const coin of [0, 1] as const) {
       for (let s = 0; s < 256; s++) {
         const game = await createPirChallenge("server", scripted([coin], [s]));
-        if ((await game.finish(game.parseResult(await compile(MASK_ATTACK)(game.oracles)))).won) right++;
+        if ((await game.finish(game.parseResult(await compile(TEST_MASK_ATTACK)(game.oracles)))).won) right++;
       }
     }
     expect(right / 512).toBe(0.5);
@@ -112,7 +132,7 @@ describe("worked program", () => {
         const weight = (b2 ? 0.25 : 0.75) * (b6 ? 0.25 : 0.75) * 0.5;
         const bytes = Array.from({ length: 8 }, (_, j) => (j === 2 ? (b2 ? 3 : 0) : j === 6 ? (b6 ? 3 : 0) : 0));
         const game = await createPirChallenge("biased", scripted([coin], bytes));
-        if ((await game.finish(game.parseResult(await compile(MASK_ATTACK)(game.oracles)))).won) p += weight;
+        if ((await game.finish(game.parseResult(await compile(TEST_MASK_ATTACK)(game.oracles)))).won) p += weight;
       }
     }
     expect(p).toBeCloseTo(0.75, 12);

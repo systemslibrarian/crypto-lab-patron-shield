@@ -269,6 +269,12 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
+  // The shared production shell intentionally boots in dark mode. Keep its
+  // dormant light tokens covered by the accessibility gate without changing
+  // the public theme contract.
+  if (theme === 'light') {
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+  }
   expect(
     await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
     'reduced-motion emulation must actually be in effect'

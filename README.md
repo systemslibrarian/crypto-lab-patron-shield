@@ -2,7 +2,17 @@
 
 ## What It Is
 
-This project is a browser demo of Two-Server Information-Theoretic Private Information Retrieval (IT-PIR), implemented from the Chor et al. (1995) protocol shown in the app and code. It demonstrates how a user can retrieve one catalog entry without revealing which entry was requested to either server. The problem it solves is query privacy for database lookups, especially in library-search settings where search logs expose sensitive interests. The security model is two-server, non-colluding, information-theoretic privacy rather than computational hardness.
+This project is a browser demo of Two-Server Information-Theoretic Private Information Retrieval (IT-PIR), implemented from the Chor et al. (1995) protocol shown in the app and code. It demonstrates how a user can retrieve one catalog entry without revealing which entry was requested to either server. The problem it solves is query privacy for database lookups, especially in library-search settings where search logs expose sensitive interests. The security model is two-server, non-colluding, information-theoretic privacy rather than computational hardness. The final Challenge lets students write a Python distinguisher and measure uniform, biased-randomness and colluding-server games.
+
+## Exhibits
+
+1. **Protocol overview** introduces the two-server replicated-database construction and its trust boundary.
+2. **Catalog** supplies the eight-record classroom database.
+3. **Live retrieval** exposes mask generation, two server responses and XOR reconstruction.
+4. **Privacy and collusion analysis** contrasts a single server’s view with the pooled masks.
+5. **Naive lookup comparison** shows what an ordinary index query reveals.
+6. **Scaling lesson** distinguishes the live linear query from the illustrated square-root layout.
+7. **Challenge** runs a student-written Python distinguisher against the uniform, biased and colluding games.
 
 ## When to Use It
 
@@ -51,6 +61,7 @@ npm run build       # tsc type-check + production bundle
 npm run test:e2e    # both browser suites — what CI gates the deploy on
 npm run test:a11y   # WCAG A/AA gate only (Playwright + axe-core, both themes)
 npm run test:claims # on-screen claims gate only
+npm run test:python # native Challenge kit and shared fixtures
 npm run test:workflow  # immutable actions, least privilege, lockfile and merge controls
 npm run test:mutations # replay concrete protocol faults against their owning assertions
 ```
@@ -122,17 +133,27 @@ production build would use a bit-vector or the √N matrix layout.
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
 
-## Attack Challenge
+## Challenge
 
-Students write their own attack on query privacy in JavaScript, in the shared
-Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed
-commit). The program names two books; the patron fetches one with two-server
-PIR, and the program sees what its server or servers received.
+Students write their own attack on query privacy in Python in the shared Crypto
+Lab Challenge panel (`crypto-lab-hidden-bit`, pinned at an immutable reviewed
+commit). Python loads only on the first Run and executes in a dedicated worker
+with an external deadline. The downloadable Python kit mirrors the browser
+oracle and deterministic fixtures.
 
 - **One server:** every program scores exactly 1/2.
 - **One server, biased mask (bits set with probability 1/4):** the bit test
   scores 3/4.
 - **Both servers colluding:** XORing the masks names the book in every game.
 
-The game, the predictions and the checker's 10 tested mutations are in
+The game, independent predictions and the Tier A mutation checks are in
 [docs/attack-challenge.md](docs/attack-challenge.md).
+
+## Further reading
+
+These three capped primary sources informed the Challenge contract and accuracy
+pass. The live page and Challenge note render from the pinned data module.
+
+- **Two-server PIR construction.** B. Chor, O. Goldreich, E. Kushilevitz and M. Sudan, “Private information retrieval,” Proceedings of IEEE 36th Annual Foundations of Computer Science, 1995, pp. 41–50; [doi:10.1109/sfcs.1995.492461](https://doi.org/10.1109/sfcs.1995.492461). Library ID CL19763.
+- **PIR deployment and anonymity.** Prateek Mittal, Femi Olumofin, Carmela Troncoso, Nikita Borisov and Ian Goldberg, “PIR-Tor: Scalable Anonymous Communication Using Private Information Retrieval,” 20th USENIX Security Symposium, 2011; [official USENIX publication](https://www.usenix.org/conference/usenix-security-11/pir-tor-scalable-anonymous-communication-using-private-information) (no DOI). Library ID CL14050.
+- **Private blocklist deployment.** Dmitry Kogan and Henry Corrigan-Gibbs, “Private Blocklist Lookups with Checklist,” 30th USENIX Security Symposium, 2021, pp. 875–892; [official USENIX publication](https://www.usenix.org/conference/usenixsecurity21/presentation/kogan) (no DOI). Library ID EP2021-0345.

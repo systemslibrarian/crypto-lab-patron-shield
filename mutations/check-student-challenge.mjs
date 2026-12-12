@@ -7,7 +7,7 @@
  *
  * Writes test-results/student-challenge-mutations.json as evidence.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -34,6 +34,9 @@ const owners = {
   "equal books accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
   "forgotten sticky failure": "refuses malformed queries with exact messages, once only, and failures are fatal",
   "game stays open after finish": "refuses malformed queries with exact messages, once only, and failures are fatal",
+  "malformed object accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
+  "out-of-range index accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
+  "invalid answer accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -48,6 +51,9 @@ const mutations = [
   ["equal books accepted", [[C, "if (i0 === i1) throw", "if (i0 === i1 && i0 === -1) throw"]]],
   ["forgotten sticky failure", [[C, "if (failure) throw failure;", "if (false) throw failure;"]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error(\"This game is already closed.\");", "if (closed && failure) throw new Error(\"This game is already closed.\");"]]],
+  ["malformed object accepted", [[C, "if (typeof raw !== \"object\" || raw === null || Array.isArray(raw)) throw", "if (false && (typeof raw !== \"object\" || raw === null || Array.isArray(raw))) throw"]]],
+  ["out-of-range index accepted", [[C, "if (typeof i !== \"number\" || !Number.isInteger(i) || i < 0 || i >= DB_SIZE) {", "if (false && (typeof i !== \"number\" || !Number.isInteger(i) || i < 0 || i >= DB_SIZE)) {"]]],
+  ["invalid answer accepted", [[C, "if (raw !== 0 && raw !== 1) return fail", "if (false && raw !== 0 && raw !== 1) return fail"]]],
 ];
 
 const evidence = {
@@ -55,6 +61,7 @@ const evidence = {
   baselinePassed: 0,
   baselineBuildPassed: false,
   validationCommand: 'npm run build',
+  baselineBundle: null,
   sources: Object.fromEntries(Object.entries(originals).map(([file, text]) => [file, digest(text)])),
   testsSha256: Object.fromEntries(TESTS.map((file) => [file, digest(readFileSync(join(root, file), 'utf8'))])),
   runnerSha256: digest(readFileSync(fileURLToPath(import.meta.url), 'utf8')),
@@ -68,6 +75,16 @@ const evidence = {
 function requireBuild(label) {
   const result = spawnSync('npm', ['run', 'build'], { cwd: temporary, encoding: 'utf8', timeout: 300_000, maxBuffer: 16 * 1024 * 1024 });
   if (result.error || result.status !== 0) throw new Error(`${label} did not typecheck and build: ${result.error ?? result.stdout + result.stderr}`);
+}
+
+function productionBundle() {
+  const assets = join(temporary, 'dist', 'assets');
+  const candidates = readdirSync(assets)
+    .filter((name) => /^index-[A-Za-z0-9_-]+\.js$/.test(name))
+    .map((name) => join(assets, name))
+    .filter((file) => statSync(file).isFile());
+  if (candidates.length !== 1) throw new Error(`Expected one production index bundle; found ${candidates.length}.`);
+  return { file: candidates[0].slice(temporary.length + 1), sha256: digest(readFileSync(candidates[0])) };
 }
 
 function runTests() {
@@ -94,6 +111,8 @@ try {
   symlinkSync(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
   requireBuild('Baseline');
   evidence.baselineBuildPassed = true;
+  const baselineBundle = productionBundle();
+  evidence.baselineBundle = baselineBundle;
   const baseline = runTests();
   if (baseline.code !== 0 || baseline.report.numPassedTests < 1) throw new Error('Baseline tests must pass before checking mutations.');
   evidence.baselinePassed = baseline.report.numPassedTests;
@@ -106,6 +125,8 @@ try {
       writeFileSync(join(temporary, file), current.replace(before, after));
     }
     requireBuild(`Mutation ${name}`);
+    const mutatedBundle = productionBundle();
+    if (mutatedBundle.sha256 === baselineBundle.sha256) throw new Error(`Mutation ${name} did not change the production bundle.`);
     const result = runTests();
     if (result.code === 0) throw new Error(`SURVIVED: ${name}`);
     const owner = result.failedAssertions.find((test) => test.name.endsWith(owners[name]));
@@ -119,6 +140,8 @@ try {
       otherFailures: result.failedAssertions.filter((t) => t !== owner).map((t) => t.name),
       typecheckPassed: true,
       buildPassed: true,
+      baselineBundleSha256: baselineBundle.sha256,
+      mutatedBundleSha256: mutatedBundle.sha256,
       mutatedSha256: Object.fromEntries(edits.map(([file]) => [file, digest(readFileSync(join(temporary, file), 'utf8'))])),
       killed: true,
     });
@@ -126,11 +149,15 @@ try {
   }
   restoreAll();
   requireBuild('Restoration');
+  const restoredBundle = productionBundle();
   const restored = runTests();
   evidence.restoredPassed = restored.report.numPassedTests;
   evidence.restored = restored.code === 0 && evidence.restoredPassed === evidence.baselinePassed
     && Object.entries(originals).every(([file, text]) => digest(readFileSync(join(temporary, file), 'utf8')) === digest(text)
       && digest(readFileSync(join(root, file), 'utf8')) === digest(text));
+  evidence.restoredBundle = restoredBundle;
+  evidence.restoredBundleMatchesBaseline = restoredBundle.sha256 === baselineBundle.sha256;
+  evidence.restored &&= evidence.restoredBundleMatchesBaseline;
   if (!evidence.restored) throw new Error('The restored tests or original source integrity check failed.');
   evidence.allKilled = evidence.mutations.length === mutations.length;
   console.log(`All ${mutations.length} challenger and checker mutations were detected by executed tests; restored source passes ${evidence.restoredPassed} tests.`);

@@ -15,7 +15,9 @@ import {
   animateReveal,
   delay,
 } from './visualizer.ts';
+import 'crypto-lab-hidden-bit/experiments/style.css';
 import { mountPirChallenge } from './student-challenge';
+import { readingSectionMarkup } from './reading';
 
 // ============================================================
 // State
@@ -582,7 +584,29 @@ renderCatalog();
 initThemeToggle();
 initScalingSlider();
 initEventListeners();
-mountPirChallenge(document.getElementById('main-content')!);
+const main = document.getElementById('main-content')!;
+const challengeCallout = document.createElement('p');
+challengeCallout.className = 'challenge-callout';
+challengeCallout.innerHTML = '<a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>';
+main.querySelector('.cl-hero')?.insertAdjacentElement('afterend', challengeCallout);
+mountPirChallenge(main);
+
+const reading = document.createElement('section');
+reading.id = 'lecture-reading';
+reading.className = 'lecture-reading';
+reading.setAttribute('aria-labelledby', 'lecture-reading-title');
+reading.innerHTML = readingSectionMarkup();
+main.insertAdjacentElement('afterend', reading);
+
+const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
+function activateChallengeHash(): void {
+  const sharedProgram = location.hash.startsWith('#share=');
+  if (!sharedProgram && !challengeHashes.has(location.hash)) return;
+  if (!sharedProgram && location.hash !== '#challenge') history.replaceState(null, '', '#challenge');
+  requestAnimationFrame(() => document.getElementById('challenge')?.scrollIntoView({ block: 'start' }));
+}
+activateChallengeHash();
+window.addEventListener('hashchange', activateChallengeHash);
 
 // Development self-audit
 try {

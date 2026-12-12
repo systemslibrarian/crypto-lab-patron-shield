@@ -1,51 +1,49 @@
-# Attack Challenge: which book was fetched?
+# Challenge: which book was fetched?
 
-Worksheet for instructors and students. The challenge is the **Attack Challenge**
-section at the end of the live page. It runs in the shared Crypto Lab student
-runner (`crypto-lab-hidden-bit`), pinned at a reviewed commit.
+Worksheet for instructors and students. The live **Challenge** runs Python in
+the shared Crypto Lab worker runner, pinned at an immutable reviewed release.
+The downloadable kit mirrors the same finite game locally.
 
 ## The game
 
-1. The program names two of the eight catalog books, i0 and i1.
-2. A fair coin picks the one the patron fetches with this lab's two-server
-   IT-PIR (Chor et al., 1995). Server 1 receives a mask S; server 2 receives
-   S′ = S ⊕ e_i.
-3. The program sees what its server or servers received, and guesses which
-   book was fetched.
+1. Every trial samples a fresh fair bit and mask from the selected distribution.
+2. `query({"i0": i0, "i1": i1})` accepts one pair of distinct catalog indices
+   from zero through seven.
+3. A single-server game returns `dbSize` and `maskSPrime`; the colluding game
+   also returns `maskS`.
+4. `def adversary(oracle) -> int:` returns exactly 0 for `i0` or 1 for `i1`.
+   Malformed or repeated calls fail the trial closed.
 
-| Exercise | View | Mask S |
-|---|---|---|
-| One server | S′ only | uniform over 8 bits |
-| Biased mask | S′ only | each bit 1 with probability 1/4 |
-| Colluding | S and S′ | uniform |
+The browser reports success, signed advantage `2p − 1`, and a Wilson interval
+derived only from the current run.
 
-## Predictions, worked out before the code
+## Predictions derived before implementation
 
-The worked program XORs the two masks when it has both. With S′ alone, it
-answers i0 when bit i0 of S′ is at least bit i1.
+| Exercise | Named classifier | Predicted result |
+| --- | --- | --- |
+| One uniform server | Compare the two candidate bits in the received mask | Exact success 1/2 and signed advantage 0; the view is uniform in both worlds |
+| One biased server | Use the same candidate-bit comparison | Exact success 3/4, with conditional rates 15/16 and 9/16 |
+| Colluding servers | XOR both masks and locate the remaining unit bit | Exact success 1 and signed advantage 1 |
 
-| Exercise | Predicted success |
-|---|---|
-| One server | exactly 1/2, for every program: S′ is uniform in both worlds |
-| Biased mask | 3/4: right with probability 15/16 when i0 was fetched and 9/16 when i1 was |
-| Colluding | 1: S ⊕ S′ = e_i |
+The experiment illustrates the roles of uniform client randomness and
+non-collusion in this finite construction. It does not demonstrate transport
+privacy, timing protection, production entropy, server independence or the
+security and performance of a deployed PIR system.
 
-## How the checker is tested
+## Verification
 
-`src/pir-challenge.test.ts` covers the following:
+`src/pir-challenge.test.ts` exhaustively checks the uniform single-server view,
+weights every relevant biased-bit pattern, verifies both hidden worlds and
+reproduces the shared browser/Python fixture. Browser tests cover the standard
+panel, result lifecycle, sharing, runtime-load failure, exceptions, wrong
+types, timeout recovery and both legacy fragments.
 
-- **The queries.** S′ = S ⊕ e_i for the coin's book, and the lab's own
-  `recoverByCollusion` names it.
-- **What a single server sees.** S′ only.
-- **The masks.** The uniform mask and the 1/4-biased mask are drawn exactly as
-  stated.
-- **Both worlds.** Their S′ distributions are identical, shown exhaustively
-  over all 256 masks.
-- **The worked program.** It scores exactly 1/2 over every uniform mask, and
-  exactly 3/4 when the biased bit patterns are weighted.
-- **The rules.** Malformed and repeated queries are refused with exact
-  messages, and failures are sticky.
+The Tier A mutation runner inverts challenger and checker conditions one at a
+time, requires a changed production-bundle hash and a named failed assertion,
+then proves that restoration reproduces the clean hash.
 
-`npm run test:student-mutations` applies 10 mutations to the challenger. Each
-must be caught by its named owning assertion. The evidence is in
-`docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
+## Further reading
+
+- **Two-server PIR construction.** B. Chor, O. Goldreich, E. Kushilevitz and M. Sudan, “Private information retrieval,” Proceedings of IEEE 36th Annual Foundations of Computer Science, 1995, pp. 41–50; [doi:10.1109/sfcs.1995.492461](https://doi.org/10.1109/sfcs.1995.492461). Library ID CL19763.
+- **PIR deployment and anonymity.** Prateek Mittal, Femi Olumofin, Carmela Troncoso, Nikita Borisov and Ian Goldberg, “PIR-Tor: Scalable Anonymous Communication Using Private Information Retrieval,” 20th USENIX Security Symposium, 2011; [official USENIX publication](https://www.usenix.org/conference/usenix-security-11/pir-tor-scalable-anonymous-communication-using-private-information) (no DOI). Library ID CL14050.
+- **Private blocklist deployment.** Dmitry Kogan and Henry Corrigan-Gibbs, “Private Blocklist Lookups with Checklist,” 30th USENIX Security Symposium, 2021, pp. 875–892; [official USENIX publication](https://www.usenix.org/conference/usenixsecurity21/presentation/kogan) (no DOI). Library ID EP2021-0345.
