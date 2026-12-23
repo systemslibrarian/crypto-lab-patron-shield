@@ -2,23 +2,34 @@ import { mountStudentWorkspace, type StudentExercise } from 'crypto-lab-hidden-b
 import { createPirChallenge, type ViewMode } from './pir-challenge';
 import { withReading } from './reading';
 
+/** The worked program. python/solutions/mask_classifier.py is this exact text. */
 export const PYTHON_MASK_ATTACK = `def adversary(oracle) -> int:
     i0, i1 = 2, 6
     view = oracle.query({"i0": i0, "i1": i1})
     if "maskS" in view:
+        # Colluding servers: S XOR S' has one bit set,
+        # the bit of the fetched book.
         difference = view["maskS"] ^ view["maskSPrime"]
         return 0 if difference == (1 << i0) else 1
+    # One server: the fetched book's bit was flipped.
+    # A biased S has mostly 0 bits, so a 1 there
+    # points to the fetched book.
     bit0 = (view["maskSPrime"] >> i0) & 1
     bit1 = (view["maskSPrime"] >> i1) & 1
     return 0 if bit0 >= bit1 else 1
 `;
 
+/** The starter. python/starters/adversary.py is this exact text. */
 export const PYTHON_STARTER = `def adversary(oracle) -> int:
-    # Choose two distinct catalog indices from 0 through 7.
-    view = oracle.query({"i0": 2, "i1": 6})
-    # TODO: use the server view to decide which index was fetched.
-    _ = view
-    return 0
+    # Pick two different books from 0 to 7.
+    i0, i1 = 2, 6
+    view = oracle.query({"i0": i0, "i1": i1})
+    # view["maskSPrime"] is S', the mask server 2 got.
+    # Bit j of a mask is book j. When the servers
+    # collude, view["maskS"] is S as well.
+    print(view)
+    # TODO: decide which book was fetched.
+    return 0  # 0 means book i0, 1 means book i1
 `;
 
 const javascriptShape = `async function attack(oracle) {
@@ -28,13 +39,19 @@ const javascriptShape = `async function attack(oracle) {
 }`;
 
 const pythonApiHint =
-  'def adversary(oracle) -> int returns exactly 0 for i0 or 1 for i1. query({"i0": int, "i1": int}) may be called once with distinct indices from 0 through 7. It returns {"dbSize": 8, "maskSPrime": int} for one server, and also "maskS" for the colluding pair.';
+  'def adversary(oracle) -> int returns 0 (book i0 was fetched) or 1 (book i1 was fetched). view = oracle.query({"i0": 2, "i1": 6}) may be called once, with two different book numbers from 0 to 7. view is {"dbSize": 8, "maskSPrime": S\'}; when the servers collude it also has "maskS": S. Masks are ints, and bit j is book j.';
+
+/** This game's line for the shared "Python quick reference" (it shows an encrypt oracle). */
+export const QUICK_REFERENCE_LINE =
+  'In this game, <code>view = oracle.query({"i0": 2, "i1": 6})</code> returns a dict, and <code>view["maskSPrime"]</code> is an int. Bit <code>j</code> of an int <code>x</code> is <code>(x &gt;&gt; j) &amp; 1</code>, and <code>a ^ b</code> is XOR.';
 
 function exercise(
   id: string,
   mode: ViewMode,
   label: string,
   description: string,
+  construction: string,
+  question: string,
   prediction: string,
   explanation: string,
 ): StudentExercise<0 | 1> {
@@ -43,26 +60,26 @@ function exercise(
     label,
     description,
     inputHint:
-      'Each trial draws a fresh fair choice between your two indices and a fresh mask from the declared distribution. You may submit one pair of distinct indices from zero through seven, then return exactly integer zero or one.',
+      'Call oracle.query({"i0": i0, "i1": i1}) once, with two different book numbers from 0 to 7. Then return 0 if you think the patron fetched book i0, or 1 for book i1.',
     apiHint:
-      'async function attack(oracle) returns 0 or 1. query({ i0, i1 }) returns the declared server view once.',
+      'async function attack(oracle) returns 0 or 1. query({ i0, i1 }) may be called once.',
     metric: {
       kind: 'distinguishing',
       explanation:
-        'Success is the fraction of correct index guesses; signed advantage is twice that rate minus one. The interval is Wilson’s success interval transformed to the advantage scale.',
+        'Success rate is the share of games in which your guess was right. Signed advantage is 2 × success rate − 1: 0 means no better than a coin flip, 1 means always right. The interval is the Wilson 95% interval, turned into advantage.',
     },
     card: withReading('challenge', {
-      construction: label,
-      game: 'Choose two distinct book indices, receive the selected server or coalition view for one of them, and return which index was fetched.',
-      budget: 'One query pair. Malformed or repeated calls fail the trial closed.',
-      predict: prediction,
+      construction,
+      game: 'You choose two books. A fair coin picks one of them, and the patron fetches it with this lab’s two-server PIR. You get the masks described above and return 0 (book i0) or 1 (book i1).',
+      budget: 'One query per game. A wrong argument or a second query stops the run.',
+      predict: question,
     }),
     starter: javascriptShape,
     python: { starter: PYTHON_STARTER, apiHint: pythonApiHint },
     worked: {
       source: javascriptShape,
       pythonSource: PYTHON_MASK_ATTACK,
-      title: 'Classify the two candidate bits, or XOR both masks',
+      title: 'Compare two bits of S′, or XOR the two masks',
       prediction,
       explanation,
     },
@@ -75,25 +92,31 @@ export const pirExercises: readonly StudentExercise<0 | 1>[] = [
     'pir-server',
     'server',
     'One server, the scheme as specified',
-    'Server two sees only the complemented query mask, while the client mask is uniform.',
-    'Success exactly 1/2 and signed advantage 0 for every program: the single-server view is uniform in both worlds.',
-    'This finite game gives the same view distribution for either requested index. Computation cannot distinguish identical distributions.',
+    'Server 2 sees only S′, which is S with the bit of the fetched book flipped. S is a fair random mask: each bit is 1 with probability 1/2.',
+    'Server 2 receives S′ = S XOR (1 << i). S is a fair random 8-bit mask.',
+    'What success rate can any program reach when it sees only S′ and S is fair? Why?',
+    'Success rate 1/2 and advantage 0, for every program, because S′ has the same distribution whichever book was fetched.',
+    'Flipping one bit of a fair random mask gives another fair random mask. So server 2 sees the same distribution of S′ in both worlds, and no program can do better than a coin flip. This is the privacy that the lab’s protocol gives each server.',
   ),
   exercise(
     'pir-biased',
     'biased',
     'One server, a biased mask',
-    'Server two sees one query mask, but each client-mask bit is one with probability one quarter.',
-    'The named classifier succeeds exactly 3/4, with conditional success 15/16 when i0 was fetched and 9/16 when i1 was fetched.',
-    'The biased sampler makes the flipped candidate bit statistically recognizable. The numbers belong to this declared finite classifier and distribution.',
+    'Server 2 sees only S′, but this time S is biased: each bit of S is 1 with probability 1/4, not 1/2.',
+    'Server 2 receives S′ = S XOR (1 << i). Each bit of S is 1 with probability 1/4.',
+    'How often is the fetched book’s bit of S′ equal to 1? How often is another bit equal to 1? What success rate can you reach?',
+    'The worked program is right with probability exactly 3/4: 15/16 when the patron fetched i0 and 9/16 when the patron fetched i1. No program can do better in this game.',
+    'The flipped bit of S′ is 1 with probability 3/4, and every other bit is 1 with probability 1/4. So comparing bits i0 and i1 of S′ tells the two worlds apart. The scheme as specified draws S fairly, and then the flipped bit looks like every other bit.',
   ),
   exercise(
     'pir-colluding',
     'colluding',
     'Two servers colluding',
-    'The two servers pool the client mask and its one-bit-flipped companion.',
-    'Success exactly 1 and signed advantage 1. XORing the two masks leaves the unit vector at the fetched index.',
-    'The two-server privacy guarantee requires non-collusion. The pooled queries reveal the requested index exactly in this construction.',
+    'Server 1 and server 2 share what they received: S and S′. S is a fair random mask, as specified.',
+    'Servers 1 and 2 pool S and S′ = S XOR (1 << i). S is a fair random 8-bit mask.',
+    'What is S XOR S′? What success rate can you reach with it?',
+    'Success rate 1 and advantage 1: S XOR S′ has exactly one bit set, the bit of the fetched book.',
+    'S′ = S XOR (1 << i), so S XOR S′ = 1 << i names the fetched book in every game. The two-server scheme keeps the book private only if the servers do not share their masks.',
   ),
 ];
 
@@ -109,30 +132,30 @@ export function mountPirChallenge(main: HTMLElement): void {
     level: 'Advanced',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
-    goal: 'Write a Python distinguisher that names which of two books was fetched, then measure how randomness and collusion change the result.',
+    goal: 'Write a Python program that guesses which of two books a patron fetched, from what the servers see. Then measure how a biased mask and colluding servers change your success rate.',
     intro:
-      'Choose two catalog indices and inspect the query view delivered to one server or to a colluding pair. A single server should not learn which index was selected when the mask is uniform. The same program makes biased randomness and the non-collusion assumption visible as measured changes in success.',
+      'You pick two books, i0 and i1. The patron fetches one of them with this lab’s two-server PIR, and your program sees the masks that the servers received. With a fair random mask, one server learns nothing about the book. Your measurements show what changes when the mask is biased or when the two servers share what they see.',
     rules:
-      'Every trial samples a fresh fair index choice and fresh mask. The score and signed advantage come only from the current run; finite batches vary. Invalid input, a repeated query, an exception or a timeout fails closed.',
+      'Every game draws a fresh coin (which book is fetched) and a fresh mask S. Your program may call query once. A broken rule stops the run, and that game is not counted: a wrong argument, a second query, an exception, or more than 4 seconds. The numbers come only from the current run, so two runs give slightly different results.',
     worlds: [
-      { label: 'b = 0', title: 'Fetch i0', description: 'The query masks encode the first submitted catalog index.' },
-      { label: 'b = 1', title: 'Fetch i1', description: 'The query masks encode the second submitted catalog index.' },
+      { label: 'b = 0', title: 'Fetch i0', description: 'The patron fetches book i0: S′ is S with bit i0 flipped.' },
+      { label: 'b = 1', title: 'Fetch i1', description: 'The patron fetches book i1: S′ is S with bit i1 flipped.' },
     ],
     runtimeHint:
-      'Every trial gets a fresh Python namespace, challenge bit and mask. Python runs in a dedicated worker with an external deadline; a timeout terminates that worker and a later Run starts clean.',
+      'Every game starts your program from scratch with a fresh coin and mask. Python runs in a separate worker. A game that takes more than 4 seconds stops the run, and the next Run starts Python again.',
     traceHint:
-      'The transcript records the public query arguments and declared server view only after scoring. It never exports hidden random state.',
+      'After the game ends, you see the two books you asked for, the masks the servers received, and which book was fetched.',
     languages: ['python'],
     classroom: {
       title: 'A classroom experiment',
       steps: [
-        'Predict the uniform single-server result before running code.',
-        'Run the same classifier with the biased mask and compare the measured interval with three quarters.',
-        'Pool the two masks and explain why their XOR reveals the selected index.',
-        'State what the experiment does not show about timing, transport metadata or a deployed PIR system.',
+        'Before you run anything, predict the success rate for “One server, the scheme as specified” and explain your number.',
+        'Work out on paper the best success rate for “One server, a biased mask”, then check that the measured interval contains it.',
+        'Use “Two servers colluding” and explain why S XOR S′ names the book.',
+        'Write down what this game does not test: timing, network data, or a real PIR system with real servers.',
       ],
       handIn:
-        'Submit your Python program, predictions, run history and Wilson intervals, plus an explanation of the uniform-mask and non-collusion assumptions.',
+        'Your program, your three predictions with the calculation, the measured success rates with their intervals, and two sentences on why the scheme needs a fair mask and servers that do not collude.',
       link: {
         href: 'https://github.com/systemslibrarian/crypto-lab-patron-shield/blob/main/docs/attack-challenge.md',
         label: 'Instructor and student worksheet',
@@ -142,5 +165,11 @@ export function mountPirChallenge(main: HTMLElement): void {
     maxTrials: 1000,
     pythonKit: { href: 'patron-shield-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'patron-shield-pir-experiment.json',
+    onMount: (mounted) => {
+      // The shared quick reference shows an encrypt oracle; this game has query.
+      for (const item of mounted.querySelectorAll('#student-python-reference li')) {
+        if ((item.textContent ?? '').includes('oracle.encrypt(m)')) item.innerHTML = QUICK_REFERENCE_LINE;
+      }
+    },
   });
 }

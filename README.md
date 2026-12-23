@@ -61,7 +61,7 @@ npm run build       # tsc type-check + production bundle
 npm run test:e2e    # both browser suites — what CI gates the deploy on
 npm run test:a11y   # WCAG A/AA gate only (Playwright + axe-core, both themes)
 npm run test:claims # on-screen claims gate only
-npm run test:python # native Challenge kit and shared fixtures
+npm run test:python # the Python Challenge kit's own tests (npm test runs them too)
 npm run test:workflow  # immutable actions, least privilege, lockfile and merge controls
 npm run test:mutations # replay concrete protocol faults against their owning assertions
 ```
@@ -135,18 +135,38 @@ production build would use a bit-vector or the √N matrix layout.
 
 ## Challenge
 
-Students write their own attack on query privacy in Python in the shared Crypto
-Lab Challenge panel (`crypto-lab-hidden-bit`, pinned at an immutable reviewed
-commit). Python loads only on the first Run and executes in a dedicated worker
-with an external deadline. The downloadable Python kit mirrors the browser
-oracle and deterministic fixtures.
+The **Challenge** panel at the end of the page asks you to write a Python
+program that guesses which of two books a patron fetched, using only the masks
+that the servers received. It runs in the shared Crypto Lab Challenge panel
+(`crypto-lab-hidden-bit`, pinned at a reviewed commit). Python loads on the
+first Run and runs in a separate worker; each game may take at most 4 seconds.
 
-- **One server:** every program scores exactly 1/2.
-- **One server, biased mask (bits set with probability 1/4):** the bit test
-  scores 3/4.
-- **Both servers colluding:** XORing the masks names the book in every game.
+- **What your program gets:** `def adversary(oracle) -> int:` may call
+  `oracle.query({"i0": i0, "i1": i1})` once, with two different book numbers
+  from 0 to 7. A fair coin picks one of the two books, and the patron fetches
+  it with this lab's two-server PIR. The answer is a dict with `"maskSPrime"`
+  (S′, the mask server 2 received); when the servers collude it also has
+  `"maskS"` (S).
+- **What it returns:** `0` if it thinks the patron fetched book i0, `1` for
+  book i1. A game is won when the guess is right. The panel reports the success
+  rate, the signed advantage 2 × success − 1 and its Wilson 95% interval.
+- **Rules:** a second query, a malformed argument, an exception or more than
+  4 seconds stops the run, and that game is not counted.
 
-The game, independent predictions and the Tier A mutation checks are in
+Predicted results for the worked program, derived on paper:
+
+- **One server, the scheme as specified:** success 1/2 for every program,
+  because S′ has the same distribution whichever book was fetched.
+- **One server, a biased mask (each bit of S is 1 with probability 1/4):**
+  success 3/4 (15/16 when i0 was fetched, 9/16 when i1 was), the best any
+  program can do.
+- **Two servers colluding:** success 1, because S XOR S′ names the book. The
+  same program without that XOR (the control) scores 1/2.
+
+The downloadable Python kit (`python/`, also served as
+`patron-shield-python-kit.zip`) plays the same games with the same rules and
+texts on your own computer; see [python/README.md](python/README.md). The
+worksheet, the predictions and the deliberate-mistake checks are in
 [docs/attack-challenge.md](docs/attack-challenge.md).
 
 ## Further reading

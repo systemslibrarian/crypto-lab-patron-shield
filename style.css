@@ -1754,7 +1754,16 @@ strong { font-weight: 700; }
   --student-display: var(--font-body);
   margin-top: 2rem;
   min-width: 0;
+  /* The page's own column (as .section-inner), and room for the sticky top bar when a link scrolls here. */
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: 20px;
+  scroll-margin-top: 6.5rem;
 }
+/* The shared stylesheet draws the callout, the two badges and the focus ring with var(--accent). */
+.challenge-callout, #challenge { --accent: var(--color-teal); }
+/* JetBrains Mono joins ->, == and >= into one sign that a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 :where(#challenge.student-workspace) button { width: auto; margin-top: 0; }
 #challenge.student-workspace button { background-image: none; }
 #challenge.student-workspace select { appearance: auto; background-image: none; }

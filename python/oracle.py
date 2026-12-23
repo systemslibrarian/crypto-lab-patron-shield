@@ -1,10 +1,18 @@
-"""Public constructor for the Patron Shield Challenge kit."""
+"""The Patron Shield Challenge games for run_game.py.
 
-from labkit.game import PirGame, fixture_view
+    server     the page's "One server, the scheme as specified"
+    biased     the page's "One server, a biased mask"
+    colluding  the page's "Two servers colluding"
+"""
+
+from labkit.game import MODES, PirGame
+
+EXERCISES = MODES
 
 
 def create_game(mode="server"):
+    """A fresh game with a fresh coin and mask from the secrets module."""
     return PirGame(mode)
 
 
-__all__ = ["create_game", "fixture_view"]
+__all__ = ["EXERCISES", "create_game"]

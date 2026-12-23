@@ -1,5 +1,5 @@
-"""Educational Patron Shield Challenge kit."""
+"""Patron Shield Challenge kit: the game (game.py) and the page's helpers (helpers.py)."""
 
-from .game import GameError, PirGame, fixture_view
+from .game import GameError, Outcome, PirGame
 
-__all__ = ["GameError", "PirGame", "fixture_view"]
+__all__ = ["GameError", "Outcome", "PirGame"]

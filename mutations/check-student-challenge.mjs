@@ -38,6 +38,12 @@ const owners = {
   "out-of-range index accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
   "negative index accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
   "invalid answer accepted": "refuses malformed queries with exact messages, once only, and failures are fatal",
+  "fixed mask": "draws a fresh coin and mask from Web Crypto in every game",
+  "web platform not random": "draws a fresh coin and mask from Web Crypto in every game",
+  "missing key accepted": "checks the query's shape, then each book number, then that they differ, then the one-query rule",
+  "fractional book accepted": "checks the query's shape, then each book number, then that they differ, then the one-query rule",
+  "outcome names the wrong book": "reports the result, the books and the masks after the game, as the kit does",
+  "record shows the wrong mask": "reports the result, the books and the masks after the game, as the kit does",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -51,7 +57,7 @@ const mutations = [
   ["second query permitted", [[C, "if (used >= 1) throw", "if (used >= 2) throw"]]],
   ["equal books accepted", [[C, "if (i0 === i1) throw", "if (i0 === i1 && i0 === -1) throw"]]],
   ["forgotten sticky failure", [[C, "if (failure) throw failure;", "if (false) throw failure;"]]],
-  ["game stays open after finish", [[C, "if (closed) throw new Error(\"This game is already closed.\");", "if (closed && failure) throw new Error(\"This game is already closed.\");"]]],
+  ["game stays open after finish", [[C, "if (closed) throw new Error(PIR_MESSAGES.closed);", "if (closed && failure) throw new Error(PIR_MESSAGES.closed);"]]],
   ["malformed object accepted", [[C, "if (typeof raw !== \"object\" || raw === null || Array.isArray(raw)) throw", "if (false && (typeof raw !== \"object\" || raw === null || Array.isArray(raw))) throw"]]],
   ["out-of-range index accepted", [[C, "i >= DB_SIZE", "i > DB_SIZE"]]],
   ["negative index accepted", [[C, "i < 0", "i < -1"]]],
@@ -59,6 +65,12 @@ const mutations = [
     [C, "if (raw !== 0 && raw !== 1) return fail", "if (raw !== 0 && raw !== 1 && raw !== 2) return fail"],
     [C, "    return raw;", "    return raw as 0 | 1;"],
   ]],
+  ["fixed mask", [[C, "return fresh(platform, 1)[0]! & lowBitsMask(DB_SIZE);", "return (fresh(platform, 1)[0]! & 0) | lowBitsMask(DB_SIZE);"]]],
+  ["web platform not random", [[C, "randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n))", "randomBytes: (n) => new Uint8Array(n)"]]],
+  ["missing key accepted", [[C, "if (!has(raw, \"i0\") || !has(raw, \"i1\")) throw", "if (!has(raw, \"i0\") && !has(raw, \"i1\")) throw"]]],
+  ["fractional book accepted", [[C, "!Number.isInteger(i) ||", ""]]],
+  ["outcome names the wrong book", [[C, "(book ${bit === 1 ? pair.i1 : pair.i0})", "(book ${pair.i0})"]]],
+  ["record shows the wrong mask", [[C, "const prime = `maskSPrime=${maskSPrime}", "const prime = `maskSPrime=${maskS}"]]],
 ];
 
 const evidence = {

@@ -1,0 +1,8 @@
+{
+  "shape": "query expects one dict with two book numbers, for example {\"i0\": 2, \"i1\": 6}.",
+  "range": "Book numbers must be whole numbers from 0 to 7.",
+  "differ": "i0 and i1 must be two different books.",
+  "once": "This game fetches one book, so you may call query only once.",
+  "answer": "Return exactly 0 (book i0 was fetched) or 1 (book i1 was fetched).",
+  "closed": "This game is already closed."
+}

@@ -1,46 +1,61 @@
 # Challenge: which book was fetched?
 
 Worksheet for instructors and students. The live **Challenge** runs Python in
-the shared Crypto Lab worker runner, pinned at an immutable reviewed release.
-The downloadable kit mirrors the same finite game locally.
+the shared Crypto Lab runner, pinned at a reviewed commit. The downloadable kit
+(`python/`) plays the same games with the same rules and texts on your own
+computer.
 
 ## The game
 
-1. Every trial samples a fresh fair bit and mask from the selected distribution.
-2. `query({"i0": i0, "i1": i1})` accepts one pair of distinct catalog indices
-   from zero through seven.
-3. A single-server game returns `dbSize` and `maskSPrime`; the colluding game
-   also returns `maskS`.
-4. `def adversary(oracle) -> int:` returns exactly 0 for `i0` or 1 for `i1`.
-   Malformed or repeated calls fail the trial closed.
+A patron fetches one of two books with two-server PIR. Server 1 receives a mask
+S, and server 2 receives S′ = S XOR (1 << i), where i is the fetched book. Bit j
+of a mask stands for book j.
 
-The browser reports success, signed advantage `2p − 1`, and a Wilson interval
-derived only from the current run.
+1. Every game draws a fresh fair coin (book i0 or book i1) and a fresh mask S.
+2. `def adversary(oracle) -> int:` may call
+   `oracle.query({"i0": i0, "i1": i1})` once, with two different book numbers
+   from 0 to 7.
+3. The answer is a dict with `"dbSize"` (8) and `"maskSPrime"` (S′). In the
+   colluding game it also has `"maskS"` (S).
+4. The program returns 0 for book i0 or 1 for book i1; the game is won when the
+   guess is right.
+5. A second query, a malformed argument, an exception or more than 4 seconds
+   stops the run, and that game is not counted.
 
-## Predictions derived before implementation
+The page reports the success rate p, the signed advantage 2p − 1 and a Wilson
+95% interval, from the current run only.
 
-| Exercise | Named classifier | Predicted result |
+## Predictions derived before running
+
+| Exercise | Worked program | Predicted result |
 | --- | --- | --- |
-| One uniform server | Compare the two candidate bits in the received mask | Exact success 1/2 and signed advantage 0; the view is uniform in both worlds |
-| One biased server | Use the same candidate-bit comparison | Exact success 3/4, with conditional rates 15/16 and 9/16 |
-| Colluding servers | XOR both masks and locate the remaining unit bit | Exact success 1 and signed advantage 1 |
+| One server, the scheme as specified | Compare bits i0 and i1 of S′ | Success 1/2 and advantage 0 for every program: S′ has the same distribution in both worlds |
+| One server, a biased mask (each bit of S is 1 with probability 1/4) | The same comparison | Success 3/4, with 15/16 when i0 was fetched and 9/16 when i1 was; no program does better |
+| Two servers colluding | XOR the two masks; one bit is left, the fetched book | Success 1 and advantage 1 |
 
-The experiment illustrates the roles of uniform client randomness and
-non-collusion in this finite construction. It does not demonstrate transport
-privacy, timing protection, production entropy, server independence or the
-security and performance of a deployed PIR system.
+The control, the worked program without the XOR, scores 1/2 against colluding
+servers.
+
+The experiment shows the roles of a fair mask and of non-collusion in this
+small construction. It does not test transport privacy, timing, real entropy
+sources, server independence, or the security and speed of a deployed PIR
+system.
 
 ## Verification
 
-`src/pir-challenge.test.ts` exhaustively checks the uniform single-server view,
-weights every relevant biased-bit pattern, verifies both hidden worlds and
-reproduces the shared browser/Python fixture. Browser tests cover the standard
-panel, result lifecycle, sharing, runtime-load failure, exceptions, wrong
-types, timeout recovery and both legacy fragments.
+`src/pir-challenge.test.ts` checks every uniform mask in both worlds, weights
+every biased pattern of the two bits that matter, checks the refusal texts and
+their order, the post-game record, fresh Web Crypto draws and the control.
+`src/python-kit.test.ts` checks that the kit ships the page's starter, worked
+program and helpers, and runs the kit's own tests (`python/tests/test_kit.py`).
+The browser tests in `e2e/student-challenge.claims.spec.ts` cover the panel,
+the worked program and the control, results, sharing, a failed Python download,
+wrong answers, refused queries, exceptions and the time limit.
 
-The Tier A mutation runner inverts challenger and checker conditions one at a
-time, requires a changed production-bundle hash and a named failed assertion,
-then proves that restoration reproduces the clean hash.
+`npm run test:student-mutations` makes one deliberate mistake at a time in the
+game (`src/pir-challenge.ts`), checks that the production bundle changed and
+that the named test fails, then restores the file. The last record is in
+`docs/evidence/student-challenge-mutations.json`.
 
 ## Further reading
 

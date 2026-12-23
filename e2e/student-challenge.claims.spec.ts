@@ -5,12 +5,19 @@ const SOLUTION = `def adversary(oracle) -> int:
     i0, i1 = 2, 6
     view = oracle.query({"i0": i0, "i1": i1})
     if "maskS" in view:
+        # Colluding servers: S XOR S' has one bit set,
+        # the bit of the fetched book.
         difference = view["maskS"] ^ view["maskSPrime"]
         return 0 if difference == (1 << i0) else 1
+    # One server: the fetched book's bit was flipped.
+    # A biased S has mostly 0 bits, so a 1 there
+    # points to the fetched book.
     bit0 = (view["maskSPrime"] >> i0) & 1
     bit1 = (view["maskSPrime"] >> i1) & 1
     return 0 if bit0 >= bit1 else 1
 `;
+// The control: the worked program without its XOR of the two masks.
+const CONTROL = SOLUTION.replace('if "maskS" in view:', 'if False:');
 
 async function enter(page: Page): Promise<void> {
   await boot(page, 'dark');
@@ -63,8 +70,36 @@ test.describe('Python Challenge', () => {
       nodes.map((node) => (node as HTMLElement).dataset.challengePart),
     )).toEqual(['title', 'goal', 'intro', 'reference', 'editor', 'execution', 'results', 'solution', 'share', 'kit']);
     await expect(page.locator('#student-python-kit a')).toHaveAttribute('href', 'patron-shield-python-kit.zip');
+    await expect(page.locator('#student-python-reference')).toContainText('oracle.query({"i0": 2, "i1": 6})');
+    await expect(page.locator('#student-python-reference')).not.toContainText('oracle.encrypt');
+    // Typed signs stay as typed: no -> arrow or == bar drawn as one glyph.
+    expect(await page.locator('#student-code').evaluate((node) => getComputedStyle(node).fontVariantLigatures)).toBe('none');
+    for (const badge of ['.challenge-kind', '.challenge-level']) {
+      expect(await page.locator(badge).evaluate((node) => getComputedStyle(node).borderTopStyle)).toBe('solid');
+      expect(await page.locator(badge).evaluate((node) => parseFloat(getComputedStyle(node).borderTopWidth))).toBeGreaterThan(0);
+    }
     expect(pythonRequests).toEqual([]);
   });
+
+  for (const viewport of [{ width: 1280, height: 900 }, NARROW]) {
+    test(`the Challenge link shows the panel heading below the sticky bars, in the page column, at ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await boot(page, 'dark');
+      await page.locator('.challenge-callout a').click();
+      await expect(page).toHaveURL(/#challenge$/);
+      await expect.poll(() => page.evaluate(() => {
+        const bars = [...document.querySelectorAll('.cl-topbar, .site-header')].map((bar) => bar.getBoundingClientRect().bottom);
+        return document.querySelector('#challenge .section-index')!.getBoundingClientRect().top - Math.max(...bars);
+      })).toBeGreaterThan(0);
+      const column = await page.evaluate(() => {
+        const panel = document.getElementById('challenge')!.getBoundingClientRect();
+        const exhibit = document.querySelector('#scaling .section-inner')!.getBoundingClientRect();
+        return { panel: [Math.round(panel.left), Math.round(panel.right)], exhibit: [Math.round(exhibit.left), Math.round(exhibit.right)] };
+      });
+      expect(column.panel).toEqual(column.exhibit);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    });
+  }
 
   test('worked Python attack reaches the independently derived predictions', async ({ page }) => {
     await enter(page);
@@ -80,11 +115,35 @@ test.describe('Python Challenge', () => {
     expect(uniformWins).toBeGreaterThan(29);
     expect(uniformWins).toBeLessThan(71);
 
+    // Success 3/4 over 400 games: P(X <= 259) is 3e-6 and P(X >= 341) is 4e-7, while a
+    // program at 1/2 reaches 260 with probability 1e-9, so this bound separates the two.
     await select(page, 'pir-biased');
     await page.locator('#student-code').fill(SOLUTION);
-    const biasedWins = await runBatch(page, 200);
-    expect(biasedWins).toBeGreaterThan(119);
-    expect(biasedWins).toBeLessThan(181);
+    const biasedWins = await runBatch(page, 400);
+    expect(biasedWins).toBeGreaterThan(259);
+    expect(biasedWins).toBeLessThan(341);
+  });
+
+  test('the control without the XOR is a coin flip when the servers collude', async ({ page }) => {
+    expect(CONTROL).not.toBe(SOLUTION);
+    await enter(page);
+    await select(page, 'pir-colluding');
+    await page.locator('#student-code').fill(CONTROL);
+    // Exactly 1/2 in theory; 200 games fall outside 70..130 with probability 1.4e-5.
+    const wins = await runBatch(page, 200);
+    expect(wins).toBeGreaterThan(69);
+    expect(wins).toBeLessThan(131);
+  });
+
+  test('values that the kit accepts count the same on the page', async ({ page }) => {
+    await enter(page);
+    await select(page, 'pir-colluding');
+    for (const call of ['{"i0": 2.0, "i1": 6}', '{"i0": 2, "i1": 6, "note": "x"}']) {
+      await page.locator('#student-code').fill(
+        `def adversary(oracle) -> int:\n    view = oracle.query(${call})\n    return (view["maskS"] ^ view["maskSPrime"]) == (1 << 6)\n`,
+      );
+      expect(await runBatch(page, 10)).toBe(10);
+    }
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh, and duplicates are ignored', async ({ page }) => {
@@ -117,7 +176,19 @@ test.describe('Python Challenge', () => {
       ['def adversary(oracle) -> int:\n    return 2\n', 'must return the number 0 or 1'],
       [
         'def adversary(oracle) -> int:\n    oracle.query({"i0": 2, "i1": 2})\n    return 0\n',
-        'i0 and i1 must differ',
+        'i0 and i1 must be two different books.',
+      ],
+      [
+        'def adversary(oracle) -> int:\n    oracle.query({"i0": 2, "i1": 6})\n    try:\n        oracle.query({"i0": 2, "i1": 6})\n    except Exception:\n        pass\n    return 0\n',
+        'This game fetches one book, so you may call query only once.',
+      ],
+      [
+        'def adversary(oracle) -> int:\n    oracle.query(2, 6)\n    return 0\n',
+        'query expects one dict with two book numbers',
+      ],
+      [
+        'def adversary(oracle) -> int:\n    oracle.query({"i0": 2.5, "i1": 6})\n    return 0\n',
+        'Book numbers must be whole numbers from 0 to 7.',
       ],
       ["def adversary(oracle) -> int:\n    raise ValueError('student boom')\n", 'student boom'],
     ] as const) {
