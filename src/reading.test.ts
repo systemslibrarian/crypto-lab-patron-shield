@@ -10,6 +10,7 @@ const worksheet = readFileSync('docs/attack-challenge.md', 'utf8');
 /** The parts of the lab the notes name, with the element id of each on the page. */
 const EXHIBIT_IDS: Readonly<Record<string, string>> = {
   'Two-server PIR construction': 'hero',
+  'Collusion attack': 'collusion-attack',
   'Deployment boundaries': 'comparison',
   Challenge: 'challenge',
 };
@@ -18,6 +19,10 @@ describe('Further reading data', () => {
   it('pins the reviewed DOI and official-source set in rendered order', () => {
     expect(READING_LIST.flatMap((entry) => (entry.doi ? [entry.doi] : []))).toEqual([
       '10.1109/sfcs.1995.492461',
+      '10.1109/sp.2007.23',
+      '10.1109/sp54263.2024.00095',
+      '10.1109/focs.2004.44',
+      '10.1109/jproc.2026.3716615',
     ]);
     expect(READING_LIST.flatMap((entry) => (entry.officialSource ? [entry.officialSource] : []))).toEqual([
       'https://www.usenix.org/conference/usenix-security-11/pir-tor-scalable-anonymous-communication-using-private-information',

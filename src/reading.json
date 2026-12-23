@@ -8,6 +8,38 @@
     "note": "Two-server PIR construction: The end of Section 2 and Section 3.1 define the replicated-server privacy model and the XOR/subset construction illustrated here. Challenge: Use the paper’s single-server view and non-collusion condition to interpret the uniform, biased-randomness and colluding-server games."
   },
   {
+    "label": "Collusion attack",
+    "citation": "Ian Goldberg, “Improving the Robustness of Private Information Retrieval,” 2007 IEEE Symposium on Security and Privacy (SP ’07), 2007, pp. 131–148.",
+    "doi": "10.1109/sp.2007.23",
+    "catalogId": "CL18199",
+    "checkedUtc": "2026-12-23",
+    "note": "Collusion attack: Gives a Byzantine-robust multi-server PIR protocol whose queries stay information-theoretically private when a limited number of servers collude, and which still lets the client compute the correct result when some servers return incorrect information: the two failures the privacy analysis here names, pooled masks and a server that returns arbitrary bytes."
+  },
+  {
+    "label": "Collusion attack",
+    "citation": "Tiantian Gong, Ryan Henry, Alexandros Psomas and Aniket Kate, “More is Merrier: Relax the Non-Collusion Assumption in Multi-Server PIR,” 2024 IEEE Symposium on Security and Privacy (SP), 2024, pp. 4348–4366.",
+    "doi": "10.1109/sp54263.2024.00095",
+    "catalogId": "CL15616",
+    "checkedUtc": "2026-12-23",
+    "note": "Collusion attack: Starts from the point that the non-collusion assumption is open to covert, undetectable collusion, and for multi-server 1-private PIR designs and implements a mechanism of small rewards and penalties on a public bulletin board that makes collusion undesirable for rational servers, one answer to the pooled-mask attack shown here."
+  },
+  {
+    "label": "Challenge",
+    "citation": "Yevgeniy Dodis, Shien Jin Ong, Manoj Prabhakaran and Amit Sahai, “On the (Im)possibility of Cryptography with Imperfect Randomness,” 45th Annual IEEE Symposium on Foundations of Computer Science, 2004, pp. 196–205.",
+    "doi": "10.1109/focs.2004.44",
+    "catalogId": "TP061",
+    "checkedUtc": "2026-12-23",
+    "note": "Challenge: Proves, without unproven assumptions, that encryption, secret sharing and bit commitment are impossible to realize from entropy sources with slightly less than perfect entropy, the general result behind the biased-mask game, where a biased S lets server 2 tell from S′ = S ⊕ {i} which book was fetched."
+  },
+  {
+    "label": "Two-server PIR construction",
+    "citation": "Pranav Shriram Arunachalaramanan, Yue Chen and Ling Ren, “Private Information Retrieval: A Tutorial and Survey,” Proceedings of the IEEE, vol. 114, no. 6, 2026, pp. 809–835.",
+    "doi": "10.1109/jproc.2026.3716615",
+    "catalogId": "CL046",
+    "checkedUtc": "2026-12-23",
+    "note": "Two-server PIR construction: A tutorial for readers new to PIR that surveys the settings the field has studied (information-theoretic or computational security, one server or several noncolluding servers, with or without preprocessing), describes schemes behind the main design paradigms, compares their concrete efficiency and discusses practical applications."
+  },
+  {
     "label": "Deployment boundaries",
     "citation": "Prateek Mittal, Femi Olumofin, Carmela Troncoso, Nikita Borisov and Ian Goldberg, “PIR-Tor: Scalable Anonymous Communication Using Private Information Retrieval,” 20th USENIX Security Symposium, 2011.",
     "doi": null,

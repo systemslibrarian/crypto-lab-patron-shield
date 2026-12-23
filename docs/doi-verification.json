@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-11",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citation and the 11 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citation and the 11 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written. The records added on 23 December 2026 were checked against OpenAlex (title, year, authors and abstract), as each one’s metadataSource says.",
   "records": [
     {
       "doi": "10.1109/sfcs.1995.492461",
@@ -18,6 +18,72 @@
       "citation": "B. Chor, O. Goldreich, E. Kushilevitz and M. Sudan, “Private information retrieval,” Proceedings of IEEE 36th Annual Foundations of Computer Science, 1995, pp. 41–50.",
       "metadataSource": "Crossref, as recorded in this repository on 11 December 2026",
       "checkedUtc": "2026-12-11"
+    },
+    {
+      "doi": "10.1109/sp.2007.23",
+      "title": "Improving the Robustness of Private Information Retrieval",
+      "authors": [
+        "Ian Goldberg"
+      ],
+      "year": 2007,
+      "venue": "2007 IEEE Symposium on Security and Privacy (SP ’07)",
+      "pages": "131-148",
+      "catalogId": "CL18199",
+      "citation": "Ian Goldberg, “Improving the Robustness of Private Information Retrieval,” 2007 IEEE Symposium on Security and Privacy (SP ’07), 2007, pp. 131–148.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2007.23",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/sp54263.2024.00095",
+      "title": "More is Merrier: Relax the Non-Collusion Assumption in Multi-Server PIR",
+      "authors": [
+        "Tiantian Gong",
+        "Ryan Henry",
+        "Alexandros Psomas",
+        "Aniket Kate"
+      ],
+      "year": 2024,
+      "venue": "2024 IEEE Symposium on Security and Privacy (SP)",
+      "pages": "4348-4366",
+      "catalogId": "CL15616",
+      "citation": "Tiantian Gong, Ryan Henry, Alexandros Psomas and Aniket Kate, “More is Merrier: Relax the Non-Collusion Assumption in Multi-Server PIR,” 2024 IEEE Symposium on Security and Privacy (SP), 2024, pp. 4348–4366.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp54263.2024.00095",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/focs.2004.44",
+      "title": "On the (Im)possibility of Cryptography with Imperfect Randomness",
+      "authors": [
+        "Yevgeniy Dodis",
+        "Shien Jin Ong",
+        "Manoj Prabhakaran",
+        "Amit Sahai"
+      ],
+      "year": 2004,
+      "venue": "45th Annual IEEE Symposium on Foundations of Computer Science",
+      "pages": "196-205",
+      "catalogId": "TP061",
+      "citation": "Yevgeniy Dodis, Shien Jin Ong, Manoj Prabhakaran and Amit Sahai, “On the (Im)possibility of Cryptography with Imperfect Randomness,” 45th Annual IEEE Symposium on Foundations of Computer Science, 2004, pp. 196–205.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/focs.2004.44",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/jproc.2026.3716615",
+      "title": "Private Information Retrieval: A Tutorial and Survey",
+      "authors": [
+        "Pranav Shriram Arunachalaramanan",
+        "Yue Chen",
+        "Ling Ren"
+      ],
+      "year": 2026,
+      "venue": "Proceedings of the IEEE",
+      "volume": "114",
+      "issue": "6",
+      "pages": "809-835",
+      "catalogId": "CL046",
+      "citation": "Pranav Shriram Arunachalaramanan, Yue Chen and Ling Ren, “Private Information Retrieval: A Tutorial and Survey,” Proceedings of the IEEE, vol. 114, no. 6, 2026, pp. 809–835.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/jproc.2026.3716615",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }
