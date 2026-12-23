@@ -150,8 +150,9 @@ first Run and runs in a separate worker; each game may take at most 4 seconds.
 - **What it returns:** `0` if it thinks the patron fetched book i0, `1` for
   book i1. A game is won when the guess is right. The panel reports the success
   rate, the signed advantage 2 × success − 1 and its Wilson 95% interval.
-- **Rules:** a second query, a malformed argument, an exception or more than
-  4 seconds stops the run, and that game is not counted.
+- **Rules:** a second query, a malformed argument, an answer other than 0 or
+  1, an exception or more than 4 seconds stops the run, and that game is not
+  counted.
 
 Predicted results for the worked program, derived on paper:
 

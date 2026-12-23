@@ -19,11 +19,12 @@ of a mask stands for book j.
    colluding game it also has `"maskS"` (S).
 4. The program returns 0 for book i0 or 1 for book i1; the game is won when the
    guess is right.
-5. A second query, a malformed argument, an exception or more than 4 seconds
-   stops the run, and that game is not counted.
+5. A second query, a malformed argument, an answer other than 0 or 1, an
+   exception or more than 4 seconds stops the run, and that game is not
+   counted.
 
-The page reports the success rate p, the signed advantage 2p − 1 and a Wilson
-95% interval, from the current run only.
+The page reports the success rate p, the signed advantage 2p − 1 and the
+Wilson 95% interval for the advantage, from the current run only.
 
 ## Predictions derived before running
 

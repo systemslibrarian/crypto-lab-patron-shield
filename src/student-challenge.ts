@@ -134,9 +134,9 @@ export function mountPirChallenge(main: HTMLElement): void {
     kicker: 'STUDENT-WRITTEN PYTHON',
     goal: 'Write a Python program that guesses which of two books a patron fetched, from what the servers see. Then measure how a biased mask and colluding servers change your success rate.',
     intro:
-      'You pick two books, i0 and i1. The patron fetches one of them with this lab’s two-server PIR, and your program sees the masks that the servers received. With a fair random mask, one server learns nothing about the book. Your measurements show what changes when the mask is biased or when the two servers share what they see.',
+      'You pick two books, i0 and i1. The patron fetches one of them with this lab’s two-server PIR, and your program sees what the servers received: S′ from server 2, and S as well when the two servers collude. With a fair random mask, one server learns nothing about the book. Your measurements show what changes when the mask is biased or when the two servers share what they see.',
     rules:
-      'Every game draws a fresh coin (which book is fetched) and a fresh mask S. Your program may call query once. A broken rule stops the run, and that game is not counted: a wrong argument, a second query, an exception, or more than 4 seconds. The numbers come only from the current run, so two runs give slightly different results.',
+      'Every game draws a fresh coin (which book is fetched) and a fresh mask S. Your program may call query once. A broken rule stops the run, and that game is not counted: a wrong argument, a second query, an answer other than 0 or 1, an exception, or more than 4 seconds. The numbers come only from the current run, so two runs give slightly different results.',
     worlds: [
       { label: 'b = 0', title: 'Fetch i0', description: 'The patron fetches book i0: S′ is S with bit i0 flipped.' },
       { label: 'b = 1', title: 'Fetch i1', description: 'The patron fetches book i1: S′ is S with bit i1 flipped.' },
@@ -144,18 +144,18 @@ export function mountPirChallenge(main: HTMLElement): void {
     runtimeHint:
       'Every game starts your program from scratch with a fresh coin and mask. Python runs in a separate worker. A game that takes more than 4 seconds stops the run, and the next Run starts Python again.',
     traceHint:
-      'After the game ends, you see the two books you asked for, the masks the servers received, and which book was fetched.',
+      'After the game ends, you see the two books you asked for, the masks your program saw, and which book was fetched.',
     languages: ['python'],
     classroom: {
       title: 'A classroom experiment',
       steps: [
         'Before you run anything, predict the success rate for “One server, the scheme as specified” and explain your number.',
-        'Work out on paper the best success rate for “One server, a biased mask”, then check that the measured interval contains it.',
+        'Work out on paper the best success rate p for “One server, a biased mask”. The page’s interval is for the advantage, so check that it contains 2p − 1.',
         'Use “Two servers colluding” and explain why S XOR S′ names the book.',
         'Write down what this game does not test: timing, network data, or a real PIR system with real servers.',
       ],
       handIn:
-        'Your program, your three predictions with the calculation, the measured success rates with their intervals, and two sentences on why the scheme needs a fair mask and servers that do not collude.',
+        'Your program, your three predictions with the calculation, the measured success rates and advantages with their intervals, and two sentences on why the scheme needs a fair mask and servers that do not collude.',
       link: {
         href: 'https://github.com/systemslibrarian/crypto-lab-patron-shield/blob/main/docs/attack-challenge.md',
         label: 'Instructor and student worksheet',
