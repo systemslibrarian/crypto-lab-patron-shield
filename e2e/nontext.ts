@@ -40,8 +40,8 @@ import type { Page } from '@playwright/test';
  *    surrounds it. The rule is deliberately narrow to stay useful: an element
  *    is only judged if it is *trying* to draw itself as a control — it has an
  *    own background, or a border, or an outline. A plain text link carries its
- *    own identification and is not flagged (the lab's `.header-link`s and the
- *    footer's related-demo links are that case). Then either delineator will
+ *    own identification and is not flagged (the lab's exhibit strip links and
+ *    Related demos links are that case). Then either delineator will
  *    do, because either is enough for a sighted reader to find the edge:
  *      - the FILL against the surface just outside the element, or
  *      - the BORDER against that outside surface.
@@ -401,7 +401,7 @@ export async function auditNonText(page: Page, within = 'body *'): Promise<NonTe
       // link-shaped BUTTONS — prose links identify themselves by their text
       // and are not 1.4.11 cases — and anything that slips through still has
       // to pass the "is it trying to draw itself as a control?" test below.
-      // This lab's `.header-link`s and footer links match neither pattern and
+      // This lab's exhibit strip and footer links match neither pattern and
       // are judged as prose links; the ink sitting on them is measured by the
       // 1.4.3 walk in `contrast.ts`.
       'a[role=button]',

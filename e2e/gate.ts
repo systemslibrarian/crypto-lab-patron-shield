@@ -192,13 +192,11 @@ export function watchPageErrors(page: Page): string[] {
 /**
  * Exactly one banner landmark.
  *
- * This page ships two `<header>`s that both DECLARE `role="banner"`: the
- * shared `.cl-topbar` and the lab's own `.site-header`. A third `<header>`
- * (`.cl-hero`) sits inside `<main>`, so it implies nothing. The single banner
- * therefore depends entirely on the shared bar's `dedupeBanner()` demoting
- * `.site-header` to `role="group"` on `DOMContentLoaded`, before the deferred
- * module script has necessarily run. Asserting the OUTCOME rather than the
- * mechanism is what catches a change to that ordering.
+ * The shared `.cl-topbar` is the one `<header>` that declares `role="banner"`.
+ * A second `<header>` (`.cl-hero`) sits inside `<main>`, so it implies nothing;
+ * any other banner a later edit adds is demoted to `role="group"` by the shared
+ * bar's `dedupeBanner()`. Asserting the OUTCOME rather than the mechanism is
+ * what catches a change to either.
  */
 export async function assertSingleBanner(page: Page): Promise<void> {
   const banners = await page.evaluate(() => {
@@ -222,7 +220,11 @@ export async function assertSingleBanner(page: Page): Promise<void> {
  * Neither is reliably visible to a source grep, because a role can be assigned
  * as a JS property in an element-creation helper. Ask the DOM.
  *
- * This lab's one list is the OTHER shape: `#catalog-grid` is a `<div>` with an
+ * The exhibit strip, Further reading and Related demos carry `role="list"`
+ * on purpose (Safari drops the role of a list drawn without markers) and are
+ * never empty; any other role, or an empty one, still fails here.
+ *
+ * This lab's other list is a different shape: `#catalog-grid` is a `<div>` with an
  * explicit `role="list"` whose children `main.ts` stamps `role="listitem"` —
  * legitimate, and `aria-required-children` polices it through the axe run in
  * `scan()`. It is never empty (4 cards previewing, 8 expanded), which is a
@@ -231,11 +233,16 @@ export async function assertSingleBanner(page: Page): Promise<void> {
  */
 export async function assertListSemantics(page: Page): Promise<void> {
   const broken = await page.$$eval('ul[role], ol[role]', (els) =>
-    els.map(
-      (e) => `${e.tagName.toLowerCase()}[role=${e.getAttribute('role')}] with ${e.children.length} children`
-    )
+    els
+      .filter((e) => e.getAttribute('role') !== 'list' || e.children.length === 0)
+      .map(
+        (e) => `${e.tagName.toLowerCase()}[role=${e.getAttribute('role')}] with ${e.children.length} children`
+      )
   );
-  expect(broken, 'an explicit role on a list deletes its list semantics').toEqual([]);
+  expect(
+    broken,
+    'an explicit non-list role on a list deletes its semantics; an empty role="list" fails aria-required-children'
+  ).toEqual([]);
 }
 
 /**
@@ -653,9 +660,9 @@ export async function scan(page: Page, label: string): Promise<void> {
   //
   // The landmark four are still wanted because they are best-practice rather
   // than WCAG-tagged, so `withTags` alone does not reach them — and this page
-  // has the shape they catch: two `<header role="banner">`s deduped at
-  // runtime, a third `<header>` inside `<main>` with an `<aside>` inside it,
-  // and two `<nav>`s that must stay distinguishable by label.
+  // has the shape they catch: a `<header role="banner">`, a second `<header>`
+  // inside `<main>` with an `<aside>` inside it, and three `<nav>`s that must
+  // stay distinguishable by label.
   const wcag = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const landmarks = await new AxeBuilder({ page })
     .withRules([
@@ -789,7 +796,7 @@ export async function runProtocol(page: Page, triggerId: string): Promise<void> 
  *
  *  - HOVER IS A STATE, AND IT PERSISTS AFTER A CLICK. `:hover` stays on the
  *    element under the pointer after `page.click()` resolves — and
- *    `.btn-primary:hover`, `.cl-btn:hover`, `.header-link:hover` and
+ *    `.btn-primary:hover`, `.cl-btn:hover`, `.exhibit-strip-item:hover` and
  *    `.book-card:hover` all repaint fill or ink. Hover and focus-visible
  *    states are scanned explicitly.
  *
@@ -897,8 +904,11 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#query-btn').hover();
   await scanAt('the primary query button hovered');
 
-  await page.locator('.header-link').first().hover();
-  await scanAt('a lab header link hovered');
+  await page.locator('.footer-links a').first().hover();
+  await scanAt('a lab footer link hovered');
+
+  await page.locator('.exhibit-strip-item').first().hover();
+  await scanAt('an exhibit strip link hovered, its cell tinted');
 
   await page.locator('.cl-topbar .cl-btn').first().hover();
   await scanAt('a shared top bar control hovered');

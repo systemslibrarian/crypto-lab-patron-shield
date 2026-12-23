@@ -1,0 +1,23 @@
+{
+  "checkedUtc": "2026-12-11",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citation and the 11 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "records": [
+    {
+      "doi": "10.1109/sfcs.1995.492461",
+      "title": "Private information retrieval",
+      "authors": [
+        "B. Chor",
+        "O. Goldreich",
+        "E. Kushilevitz",
+        "M. Sudan"
+      ],
+      "year": 1995,
+      "venue": "Proceedings of IEEE 36th Annual Foundations of Computer Science",
+      "pages": "41-50",
+      "catalogId": "CL19763",
+      "citation": "B. Chor, O. Goldreich, E. Kushilevitz and M. Sudan, “Private information retrieval,” Proceedings of IEEE 36th Annual Foundations of Computer Science, 1995, pp. 41–50.",
+      "metadataSource": "Crossref, as recorded in this repository on 11 December 2026",
+      "checkedUtc": "2026-12-11"
+    }
+  ]
+}

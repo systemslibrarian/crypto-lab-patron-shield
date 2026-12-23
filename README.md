@@ -6,13 +6,12 @@ This project is a browser demo of Two-Server Information-Theoretic Private Infor
 
 ## Exhibits
 
-1. **Protocol overview** introduces the two-server replicated-database construction and its trust boundary.
-2. **Catalog** supplies the eight-record classroom database.
-3. **Live retrieval** exposes mask generation, two server responses and XOR reconstruction.
-4. **Privacy and collusion analysis** contrasts a single server’s view with the pooled masks.
-5. **Naive lookup comparison** shows what an ordinary index query reveals.
-6. **Scaling lesson** distinguishes the live linear query from the illustrated square-root layout.
-7. **Challenge** runs a student-written Python distinguisher against the uniform, biased and colluding games.
+1. **Private Information Retrieval** introduces the two-server replicated-database construction and its trust boundary.
+2. **Library Catalog** supplies the eight-record classroom database.
+3. **Protocol Visualizer** runs a live retrieval: it exposes mask generation, two server responses and XOR reconstruction, then a privacy and collusion analysis contrasts a single server’s view with the pooled masks.
+4. **Naive vs. Private Query** shows what an ordinary index query reveals.
+5. **How PIR scales — the √N trick** distinguishes the live linear query from the illustrated square-root layout.
+6. **Challenge** runs a student-written Python distinguisher against the uniform, biased and colluding games.
 
 ## When to Use It
 
@@ -62,6 +61,7 @@ npm run test:e2e    # both browser suites — what CI gates the deploy on
 npm run test:a11y   # WCAG A/AA gate only (Playwright + axe-core, both themes)
 npm run test:claims # on-screen claims gate only
 npm run test:python # the Python Challenge kit's own tests (npm test runs them too)
+npm run reading:check  # Further reading and Related demos match src/reading.json and src/related.json
 npm run test:workflow  # immutable actions, least privilege, lockfile and merge controls
 npm run test:mutations # replay concrete protocol faults against their owning assertions
 ```
@@ -120,19 +120,6 @@ property of PIR. The O(n)-communication scaling lesson is therefore *illustrated
 by the √N slider in the app rather than by growing the live database; a
 production build would use a bit-vector or the √N matrix layout.
 
-## Related Demos
-
-- [crypto-lab-oblivious-shelf](https://systemslibrarian.github.io/crypto-lab-oblivious-shelf/) — sibling 2-server IT-PIR demo with a step-by-step privacy audit.
-- [crypto-lab-oram-vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/) — Path ORAM hides access patterns rather than a single query index.
-- [crypto-lab-psi-gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/) — private set intersection for contact discovery.
-- [crypto-lab-silent-tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/) — Shamir-based MPC secure sum.
-
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Challenge
 
 The **Challenge** panel at the end of the page asks you to write a Python
@@ -172,9 +159,33 @@ worksheet, the predictions and the deliberate-mistake checks are in
 
 ## Further reading
 
-These three capped primary sources informed the Challenge contract and accuracy
-pass. The live page and Challenge note render from the pinned data module.
+<!-- BEGIN GENERATED FURTHER READING -->
 
-- **Two-server PIR construction.** B. Chor, O. Goldreich, E. Kushilevitz and M. Sudan, “Private information retrieval,” Proceedings of IEEE 36th Annual Foundations of Computer Science, 1995, pp. 41–50; [doi:10.1109/sfcs.1995.492461](https://doi.org/10.1109/sfcs.1995.492461). Library ID CL19763.
-- **PIR deployment and anonymity.** Prateek Mittal, Femi Olumofin, Carmela Troncoso, Nikita Borisov and Ian Goldberg, “PIR-Tor: Scalable Anonymous Communication Using Private Information Retrieval,” 20th USENIX Security Symposium, 2011; [official USENIX publication](https://www.usenix.org/conference/usenix-security-11/pir-tor-scalable-anonymous-communication-using-private-information) (no DOI). Library ID CL14050.
-- **Private blocklist deployment.** Dmitry Kogan and Henry Corrigan-Gibbs, “Private Blocklist Lookups with Checklist,” 30th USENIX Security Symposium, 2021, pp. 875–892; [official USENIX publication](https://www.usenix.org/conference/usenixsecurity21/presentation/kogan) (no DOI). Library ID EP2021-0345.
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Two-server PIR construction, Challenge.** B. Chor, O. Goldreich, E. Kushilevitz and M. Sudan, “Private information retrieval,” Proceedings of IEEE 36th Annual Foundations of Computer Science, 1995, pp. 41–50. [doi:10.1109/sfcs.1995.492461](https://doi.org/10.1109/sfcs.1995.492461). Two-server PIR construction: The end of Section 2 and Section 3.1 define the replicated-server privacy model and the XOR/subset construction illustrated here. Challenge: Use the paper’s single-server view and non-collusion condition to interpret the uniform, biased-randomness and colluding-server games.
+- **Deployment boundaries.** Prateek Mittal, Femi Olumofin, Carmela Troncoso, Nikita Borisov and Ian Goldberg, “PIR-Tor: Scalable Anonymous Communication Using Private Information Retrieval,” 20th USENIX Security Symposium, 2011. [Official source (no DOI)](https://www.usenix.org/conference/usenix-security-11/pir-tor-scalable-anonymous-communication-using-private-information). Deployment boundaries: The introduction and system model show the extra deployment and anonymity requirements surrounding a practical PIR use case.
+- **Deployment boundaries.** Dmitry Kogan and Henry Corrigan-Gibbs, “Private Blocklist Lookups with Checklist,” 30th USENIX Security Symposium, 2021, pp. 875–892. [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity21/presentation/kogan). Deployment boundaries: The introduction, security model and offline/online design show operational protections that this basic browser construction does not provide.
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json` and is written here and into the page by
+`npm run reading:write`; `docs/doi-verification.json` holds one bibliographic
+record per DOI.
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Oblivious Shelf](https://systemslibrarian.github.io/crypto-lab-oblivious-shelf/)
+- [ORAM Vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/)
+- [PSI Gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/)
+- [Silent Tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

@@ -1,26 +1,35 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readingEntries, renderReadingSection } from 'crypto-lab-hidden-bit/experiments';
-import { READING_DATA } from './reading';
+import { CARD_SOURCE, READING_LIST } from './reading';
 
 const sourceText = [readFileSync('index.html', 'utf8'), readFileSync('src/student-challenge.ts', 'utf8')].join('\n');
+const page = readFileSync('index.html', 'utf8');
 const readme = readFileSync('README.md', 'utf8');
 const worksheet = readFileSync('docs/attack-challenge.md', 'utf8');
 
+/** The parts of the lab the notes name, with the element id of each on the page. */
+const EXHIBIT_IDS: Readonly<Record<string, string>> = {
+  'Two-server PIR construction': 'hero',
+  'Deployment boundaries': 'comparison',
+  Challenge: 'challenge',
+};
+
 describe('Further reading data', () => {
   it('pins the reviewed DOI and official-source set in rendered order', () => {
-    const papers = readingEntries(READING_DATA).map((entry) => entry.paper);
-    expect(papers.flatMap((paper) => (paper.doi ? [paper.doi] : []))).toEqual([
+    expect(READING_LIST.flatMap((entry) => (entry.doi ? [entry.doi] : []))).toEqual([
       '10.1109/sfcs.1995.492461',
     ]);
-    expect(papers.flatMap((paper) => (paper.url ? [paper.url] : []))).toEqual([
+    expect(READING_LIST.flatMap((entry) => (entry.officialSource ? [entry.officialSource] : []))).toEqual([
       'https://www.usenix.org/conference/usenix-security-11/pir-tor-scalable-anonymous-communication-using-private-information',
       'https://www.usenix.org/conference/usenixsecurity21/presentation/kogan',
     ]);
-    const markup = renderReadingSection(READING_DATA);
+    const markup = page.slice(
+      page.indexOf('<!-- BEGIN GENERATED FURTHER READING -->'),
+      page.indexOf('<!-- END GENERATED FURTHER READING -->'),
+    );
     let previous = -1;
-    for (const paper of papers) {
-      const marker = paper.doi ? `doi:${paper.doi}` : paper.url!;
+    for (const entry of READING_LIST) {
+      const marker = entry.doi ? `doi:${entry.doi}` : entry.officialSource!;
       const offset = markup.indexOf(marker);
       expect(offset).toBeGreaterThan(previous);
       previous = offset;
@@ -28,15 +37,25 @@ describe('Further reading data', () => {
   });
 
   it('maps every note to a real exhibit and keeps Challenge notes free of decimal fractions', () => {
-    for (const id of Object.keys(READING_DATA.exhibits)) {
-      expect(sourceText).toContain(id === 'challenge' ? "panel.id = 'challenge'" : `id=\"${id}\"`);
+    const named = new Set<string>();
+    for (const entry of READING_LIST) {
+      for (const label of entry.label.split(', ')) {
+        named.add(label);
+        expect(entry.note).toContain(`${label}: `);
+        const id = EXHIBIT_IDS[label]!;
+        expect(sourceText).toContain(id === 'challenge' ? "panel.id = 'challenge'" : `id=\"${id}\"`);
+      }
     }
-    for (const entry of READING_DATA.exhibits.challenge) expect(entry.why).not.toMatch(/\b\d+\.\d+\b/);
+    expect([...named].sort()).toEqual(Object.keys(EXHIBIT_IDS).sort());
+    // The Challenge card's sentence is the one that closes that source's Further reading note.
+    const cited = READING_LIST.find((entry) => entry.doi === CARD_SOURCE.doi)!;
+    expect(cited.note.endsWith(`Challenge: ${CARD_SOURCE.why}`)).toBe(true);
+    expect(CARD_SOURCE.why).not.toMatch(/\b\d+\.\d+\b/);
   });
 
   it('keeps README and worksheet source lists synchronized with the data module', () => {
-    for (const entry of readingEntries(READING_DATA)) {
-      const marker = entry.paper.doi ? `doi:${entry.paper.doi}` : entry.paper.url!;
+    for (const entry of READING_LIST) {
+      const marker = entry.doi ? `doi:${entry.doi}` : entry.officialSource!;
       expect(readme).toContain(marker);
       expect(worksheet).toContain(marker);
     }

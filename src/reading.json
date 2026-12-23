@@ -1,0 +1,32 @@
+[
+  {
+    "label": "Two-server PIR construction, Challenge",
+    "citation": "B. Chor, O. Goldreich, E. Kushilevitz and M. Sudan, “Private information retrieval,” Proceedings of IEEE 36th Annual Foundations of Computer Science, 1995, pp. 41–50.",
+    "doi": "10.1109/sfcs.1995.492461",
+    "catalogId": "CL19763",
+    "checkedUtc": "2026-12-11",
+    "note": "Two-server PIR construction: The end of Section 2 and Section 3.1 define the replicated-server privacy model and the XOR/subset construction illustrated here. Challenge: Use the paper’s single-server view and non-collusion condition to interpret the uniform, biased-randomness and colluding-server games."
+  },
+  {
+    "label": "Deployment boundaries",
+    "citation": "Prateek Mittal, Femi Olumofin, Carmela Troncoso, Nikita Borisov and Ian Goldberg, “PIR-Tor: Scalable Anonymous Communication Using Private Information Retrieval,” 20th USENIX Security Symposium, 2011.",
+    "doi": null,
+    "catalogId": "CL14050",
+    "checkedUtc": "2026-12-11",
+    "officialSource": "https://www.usenix.org/conference/usenix-security-11/pir-tor-scalable-anonymous-communication-using-private-information",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "The official USENIX record of this paper gives no DOI.",
+    "note": "Deployment boundaries: The introduction and system model show the extra deployment and anonymity requirements surrounding a practical PIR use case."
+  },
+  {
+    "label": "Deployment boundaries",
+    "citation": "Dmitry Kogan and Henry Corrigan-Gibbs, “Private Blocklist Lookups with Checklist,” 30th USENIX Security Symposium, 2021, pp. 875–892.",
+    "doi": null,
+    "catalogId": "EP2021-0345",
+    "checkedUtc": "2026-12-11",
+    "officialSource": "https://www.usenix.org/conference/usenixsecurity21/presentation/kogan",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "The official USENIX record of this paper gives no DOI.",
+    "note": "Deployment boundaries: The introduction, security model and offline/online design show operational protections that this basic browser construction does not provide."
+  }
+]

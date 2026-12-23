@@ -17,7 +17,7 @@ import {
 } from './visualizer.ts';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import { mountPirChallenge } from './student-challenge';
-import { readingSectionMarkup } from './reading';
+import { trackExhibitStrip } from './strip';
 
 // ============================================================
 // State
@@ -591,12 +591,7 @@ challengeCallout.innerHTML = '<a href="#challenge">🎯 Challenge — write your
 main.querySelector('.cl-hero')?.insertAdjacentElement('afterend', challengeCallout);
 mountPirChallenge(main);
 
-const reading = document.createElement('section');
-reading.id = 'lecture-reading';
-reading.className = 'lecture-reading';
-reading.setAttribute('aria-labelledby', 'lecture-reading-title');
-reading.innerHTML = readingSectionMarkup();
-main.insertAdjacentElement('afterend', reading);
+trackExhibitStrip();
 
 const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
 function activateChallengeHash(): void {
